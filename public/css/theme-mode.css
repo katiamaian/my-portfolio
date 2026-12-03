@@ -1,0 +1,1269 @@
+.theme-toggle {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, .24);
+    border-radius: 6px;
+    background: transparent;
+    color: #eef7f2;
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    transition: background-color .15s ease;
+}
+
+.theme-toggle::before {
+    content: "☾";
+    font-size: 19px;
+    line-height: 1;
+}
+
+.theme-toggle[aria-pressed="true"]::before {
+    content: "☀";
+}
+
+.theme-toggle:hover {
+    background: #24634f;
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid #c6dfd2;
+    outline-offset: 2px;
+}
+
+.public-theme-toggle {
+    display: inline-flex;
+    width: auto;
+    margin: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-color: #d5e0d7;
+    border-radius: 25px;
+    color: #16795a;
+    text-align: center;
+}
+
+.public-theme-toggle:hover {
+    background: #e8f4eb;
+    color: #145f31;
+}
+
+.floating-theme-toggle {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 40;
+    width: auto;
+    margin: 0;
+    padding: 10px 16px;
+    border-color: #d5e0d7;
+    border-radius: 25px;
+    background: rgba(255, 255, 255, .94);
+    color: #16795a;
+    text-align: center;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] .home-page {
+    background: #070d12;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .home-page .navbar {
+    border-bottom: 1px solid #1b292d;
+    background: #0e1519;
+    box-shadow: none;
+}
+
+html[data-theme="dark"] .home-page .logo {
+    color: #62f275;
+}
+
+html[data-theme="dark"] .home-page .logo span {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .home-page .navbar nav a:not(.login-btn) {
+    color: #dce7df;
+}
+
+html[data-theme="dark"] .home-page .navbar nav a:not(.login-btn):hover {
+    color: #62f275;
+}
+
+html[data-theme="dark"] .home-page .features {
+    background: #070d12;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .home-page .features h2 {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .home-page .feature-card {
+    border: 1px solid #1b292d;
+    background: #0e1519;
+    color: #c4d0c8;
+}
+
+html[data-theme="dark"] .home-page .feature-card h3 {
+    color: #62f275;
+}
+
+html[data-theme="dark"] .home-page .login-btn,
+html[data-theme="dark"] .home-page .btn {
+    border-color: #35ed4a;
+    background: #35ed4a;
+    color: #06120a !important;
+}
+
+html[data-theme="dark"] .home-page .btn.secondary {
+    border: 1px solid #35ed4a;
+    background: #0e1519;
+    color: #62f275 !important;
+}
+
+html[data-theme="dark"] .home-page .public-theme-toggle {
+    border-color: #385344;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .home-page .public-theme-toggle:hover {
+    border-color: #35ed4a;
+    background: #35ed4a;
+    color: #06120a !important;
+}
+
+html[data-theme="dark"] .guest-catalog .navbar {
+    border-bottom: 1px solid #1b292d;
+    background: #0e1519;
+    box-shadow: none;
+}
+
+html[data-theme="dark"] .guest-catalog .navbar .logo {
+    color: #62f275;
+}
+
+html[data-theme="dark"] .guest-catalog .navbar .logo span {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .guest-catalog .navbar nav a:not(.login-btn) {
+    color: #dce7df;
+}
+
+html[data-theme="dark"] .guest-catalog .navbar nav a:not(.login-btn):hover {
+    color: #62f275;
+}
+
+html[data-theme="dark"] .guest-catalog .public-theme-toggle {
+    border-color: #385344;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .guest-catalog .public-theme-toggle:hover {
+    border-color: #35ed4a;
+    background: #35ed4a;
+    color: #06120a;
+}
+
+html[data-theme="dark"] .auth-page:not(.login-page) {
+    background: #070d12;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .auth-page .form-container {
+    border: 1px solid #1b292d;
+    background: #0e1519;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .auth-page .form-container h2 {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .auth-page .auth-error {
+    color: #ffb4ab;
+}
+
+html[data-theme="dark"] .auth-page .auth-divider {
+    color: #aab8ae;
+}
+
+html[data-theme="dark"] .auth-page .auth-divider::before,
+html[data-theme="dark"] .auth-page .auth-divider::after {
+    background: #34443b;
+}
+
+html[data-theme="dark"] .auth-page .google-signin-btn {
+    border-color: #2a3b47;
+    background: #101b27;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .auth-page .google-signin-btn:hover {
+    background: #172838;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+
+html[data-theme="dark"] .auth-page a {
+    color: #62f275;
+}
+
+html[data-theme="dark"] .floating-theme-toggle {
+    border-color: #385344;
+    background: #0e1519;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .floating-theme-toggle:hover {
+    border-color: #35ed4a;
+    background: #35ed4a;
+    color: #06120a;
+}
+
+html[data-theme="dark"] body.admin-page,
+html[data-theme="dark"] body.customer-page {
+    background: #111a15;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .admin-sidebar,
+html[data-theme="dark"] .customer-sidebar {
+    border-right: 1px solid #254333;
+    background: #081f18;
+    box-shadow: 8px 0 28px rgba(0, 0, 0, .22);
+    color: #eff7f0;
+}
+
+html[data-theme="dark"] .admin-brand-subtitle,
+html[data-theme="dark"] .customer-brand-subtitle {
+    color: #a4cbb0;
+}
+
+html[data-theme="dark"] .admin-sidebar nav a,
+html[data-theme="dark"] .admin-logout,
+html[data-theme="dark"] .customer-sidebar nav a,
+html[data-theme="dark"] .customer-logout {
+    color: #dce9df;
+}
+
+html[data-theme="dark"] .admin-sidebar nav a:hover,
+html[data-theme="dark"] .admin-sidebar nav a.active,
+html[data-theme="dark"] .customer-sidebar nav a:hover,
+html[data-theme="dark"] .customer-sidebar nav a.active,
+html[data-theme="dark"] .theme-toggle:hover {
+    background: #174a31;
+    color: #fff;
+}
+
+html[data-theme="dark"] .admin-logout,
+html[data-theme="dark"] .customer-logout,
+html[data-theme="dark"] .customer-profile-logout {
+    border-color: rgba(210, 235, 218, .2);
+}
+
+html[data-theme="dark"] .customer-profile-logout {
+    color: #e8aaa0;
+}
+
+html[data-theme="dark"] .customer-profile-logout:hover {
+    background: #3c2925;
+}
+
+html[data-theme="dark"] .booking-requests-page,
+html[data-theme="dark"] .booking-history-page,
+html[data-theme="dark"] .guest-catalog,
+html[data-theme="dark"] .booking-page,
+html[data-theme="dark"] .chat-page,
+html[data-theme="dark"] body.admin-page:has(.inventory-heading) {
+    background:
+        radial-gradient(ellipse at 88% 0, rgba(28, 62, 43, .48), transparent 31rem),
+        #111a15;
+}
+
+html[data-theme="dark"] .booking-request-card,
+html[data-theme="dark"] .booking-pending-total,
+html[data-theme="dark"] .booking-history-card,
+html[data-theme="dark"] .booking-history-empty,
+html[data-theme="dark"] .booking-requests-empty,
+html[data-theme="dark"] .guest-inventory-card,
+html[data-theme="dark"] .booking-summary,
+html[data-theme="dark"] .booking-form-card,
+html[data-theme="dark"] .inventory-form-card,
+html[data-theme="dark"] .inventory-card,
+html[data-theme="dark"] .refund-card,
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .form-container,
+html[data-theme="dark"] .room-card,
+html[data-theme="dark"] .dashboard-card,
+html[data-theme="dark"] .payment-card,
+html[data-theme="dark"] .notification-card,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .chat-shell {
+    border-color: #304238;
+    background: #1b2821;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, .2);
+}
+
+html[data-theme="dark"] .booking-request-filters,
+html[data-theme="dark"] .guest-availability-search,
+html[data-theme="dark"] .guest-catalog-count,
+html[data-theme="dark"] .inventory-photo-section,
+html[data-theme="dark"] .inventory-photo-preview,
+html[data-theme="dark"] .inventory-empty,
+html[data-theme="dark"] .refund-detail,
+html[data-theme="dark"] .inventory-type,
+html[data-theme="dark"] .inventory-count,
+html[data-theme="dark"] .inventory-upload-button,
+html[data-theme="dark"] .booking-history-dates,
+html[data-theme="dark"] .booking-request-facts,
+html[data-theme="dark"] .chat-box,
+html[data-theme="dark"] .notification-item,
+html[data-theme="dark"] table {
+    border-color: #304238;
+    background: #152119;
+}
+
+html[data-theme="dark"] .guest-inventory-card .room-content,
+html[data-theme="dark"] .booking-history-card,
+html[data-theme="dark"] .booking-request-card {
+    color: #dce7df;
+}
+
+html[data-theme="dark"] .booking-requests-heading h1,
+html[data-theme="dark"] .booking-history-heading h1,
+html[data-theme="dark"] .guest-catalog-heading h1,
+html[data-theme="dark"] .booking-heading h1,
+html[data-theme="dark"] .inventory-heading h1,
+html[data-theme="dark"] .inventory-list-heading h2,
+html[data-theme="dark"] .inventory-form-intro h2,
+html[data-theme="dark"] .booking-history-card-top h2,
+html[data-theme="dark"] .booking-request-card-header h2,
+html[data-theme="dark"] .refund-card h2,
+html[data-theme="dark"] .guest-inventory-card .room-content h3,
+html[data-theme="dark"] .booking-summary-content h2,
+html[data-theme="dark"] .dashboard h1,
+html[data-theme="dark"] .dashboard-card h2,
+html[data-theme="dark"] .booking-history-empty h2,
+html[data-theme="dark"] .booking-requests-empty h2 {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .booking-requests-heading p,
+html[data-theme="dark"] .booking-history-heading p,
+html[data-theme="dark"] .guest-catalog-heading > p,
+html[data-theme="dark"] .booking-heading p,
+html[data-theme="dark"] .inventory-heading p,
+html[data-theme="dark"] .inventory-form-intro p,
+html[data-theme="dark"] .booking-history-kind,
+html[data-theme="dark"] .booking-history-dates > div > span,
+html[data-theme="dark"] .booking-request-card-header p,
+html[data-theme="dark"] .booking-request-facts small,
+html[data-theme="dark"] .booking-request-prices,
+html[data-theme="dark"] .booking-history-amounts,
+html[data-theme="dark"] .guest-card-description,
+html[data-theme="dark"] .guest-card-details,
+html[data-theme="dark"] .booking-summary-description,
+html[data-theme="dark"] .booking-field-hint,
+html[data-theme="dark"] .inventory-photo-copy p,
+html[data-theme="dark"] .booking-history-empty p,
+html[data-theme="dark"] .booking-requests-empty p,
+html[data-theme="dark"] .refund-card p,
+html[data-theme="dark"] .inventory-card-description,
+html[data-theme="dark"] .inventory-empty p,
+html[data-theme="dark"] .inventory-file-name,
+html[data-theme="dark"] .inventory-save-note {
+    color: #aab9af;
+}
+
+html[data-theme="dark"] .booking-history-dates > div > strong,
+html[data-theme="dark"] .booking-request-facts strong,
+html[data-theme="dark"] .booking-request-event,
+html[data-theme="dark"] .booking-history-event-title strong,
+html[data-theme="dark"] .inventory-photo-copy h3,
+html[data-theme="dark"] .refund-detail,
+html[data-theme="dark"] .refund-detail strong,
+html[data-theme="dark"] .inventory-card-title h3,
+html[data-theme="dark"] .inventory-card-meta,
+html[data-theme="dark"] .booking-form .form-group label,
+html[data-theme="dark"] .inventory-form .form-group > label,
+html[data-theme="dark"] .guest-date-field label,
+html[data-theme="dark"] .dashboard-card h3 {
+    color: #d2ded5;
+}
+
+html[data-theme="dark"] .booking-history-heading h1 em,
+html[data-theme="dark"] .booking-requests-heading h1 em,
+html[data-theme="dark"] .guest-catalog-heading h1 em,
+html[data-theme="dark"] .booking-heading h1 em,
+html[data-theme="dark"] .booking-requests-eyebrow,
+html[data-theme="dark"] .booking-history-eyebrow,
+html[data-theme="dark"] .guest-catalog-eyebrow,
+html[data-theme="dark"] .booking-eyebrow,
+html[data-theme="dark"] .booking-summary-label,
+html[data-theme="dark"] .inventory-eyebrow,
+html[data-theme="dark"] .inventory-step,
+html[data-theme="dark"] .booking-history-amounts strong,
+html[data-theme="dark"] .booking-request-prices strong,
+html[data-theme="dark"] .booking-summary-facts strong,
+html[data-theme="dark"] .guest-card-details .price,
+html[data-theme="dark"] .inventory-card-price,
+html[data-theme="dark"] .dashboard-summary-value,
+html[data-theme="dark"] .booking-pending-total strong,
+html[data-theme="dark"] .dashboard-card p {
+    color: #8fcca0;
+}
+
+html[data-theme="dark"] .guest-catalog-count,
+html[data-theme="dark"] .booking-pending-total span,
+html[data-theme="dark"] .guest-availability-search > a,
+html[data-theme="dark"] .inventory-count,
+html[data-theme="dark"] .inventory-type {
+    color: #c2d1c6;
+}
+
+html[data-theme="dark"] .booking-history-dates .booking-history-guests {
+    border-color: #304238;
+}
+
+html[data-theme="dark"] .booking-request-filters a {
+    color: #b5c3b9;
+}
+
+html[data-theme="dark"] .booking-request-filters a:hover,
+html[data-theme="dark"] .booking-request-filters a.active {
+    background: #253c2e;
+    color: #c3e6ca;
+}
+
+html[data-theme="dark"] .booking-history-status,
+html[data-theme="dark"] .booking-request-status {
+    border-color: #45554a;
+    background: #29352d;
+    color: #c2cec5;
+}
+
+html[data-theme="dark"] .booking-history-status.is-approved,
+html[data-theme="dark"] .booking-request-status.is-approved {
+    border-color: #315a3c;
+    background: #203b29;
+    color: #a6ddb0;
+}
+
+html[data-theme="dark"] .booking-history-status.is-pending,
+html[data-theme="dark"] .booking-request-status:not(.is-approved):not(.is-rejected):not(.is-cancelled):not(.is-other) {
+    border-color: #66532e;
+    background: #3a3020;
+    color: #e6ca83;
+}
+
+html[data-theme="dark"] .booking-history-status.is-cancelled,
+html[data-theme="dark"] .booking-history-status.is-other,
+html[data-theme="dark"] .booking-request-status.is-rejected,
+html[data-theme="dark"] .booking-request-status.is-cancelled,
+html[data-theme="dark"] .booking-request-status.is-other {
+    border-color: #65413b;
+    background: #3c2925;
+    color: #e8aaa0;
+}
+
+html[data-theme="dark"] .booking-request-flash.is-success,
+html[data-theme="dark"] .booking-history-notice.is-success,
+html[data-theme="dark"] .inventory-success {
+    border-color: #315a3c;
+    background: #203b29;
+    color: #a6ddb0;
+}
+
+html[data-theme="dark"] .booking-request-flash.is-error,
+html[data-theme="dark"] .booking-error,
+html[data-theme="dark"] .inventory-error {
+    border-color: #65413b;
+    background: #3c2925;
+    color: #e8aaa0;
+}
+
+html[data-theme="dark"] .booking-history-policy {
+    border-color: #5e5132;
+    background: #332d20;
+    color: #ddcc9d;
+}
+
+html[data-theme="dark"] .form-group input,
+html[data-theme="dark"] .form-group select,
+html[data-theme="dark"] .form-group textarea,
+html[data-theme="dark"] .booking-form .form-group input,
+html[data-theme="dark"] .inventory-form input:not([type="checkbox"]):not([type="file"]),
+html[data-theme="dark"] .inventory-form select,
+html[data-theme="dark"] .inventory-form textarea,
+html[data-theme="dark"] .guest-date-field input,
+html[data-theme="dark"] .chat-form textarea {
+    border-color: #3a4d41;
+    background: #111a15;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .inventory-form input:focus,
+html[data-theme="dark"] .inventory-form select:focus,
+html[data-theme="dark"] .inventory-form textarea:focus,
+html[data-theme="dark"] .booking-form .form-group input:focus,
+html[data-theme="dark"] .guest-date-field input:focus {
+    background: #152119;
+}
+
+html[data-theme="dark"] .inventory-form-intro,
+html[data-theme="dark"] .booking-history-dates,
+html[data-theme="dark"] .booking-history-dates .booking-history-guests {
+    border-color: #304238;
+}
+
+html[data-theme="dark"] .inventory-cancel,
+html[data-theme="dark"] .booking-history-cancellation a,
+html[data-theme="dark"] .booking-request-facts a,
+html[data-theme="dark"] .inventory-empty a {
+    color: #9bd3a6;
+}
+
+html[data-theme="dark"] .inventory-card-meta strong {
+    color: #d2ded5;
+}
+
+html[data-theme="dark"] .inventory-upload-button {
+    border-color: #3a4d41;
+    background: #1b2821;
+}
+
+html[data-theme="dark"] .inventory-cancel:hover,
+html[data-theme="dark"] .booking-request-reject {
+    border-color: #65413b !important;
+    background: #3c2925;
+    color: #e8aaa0;
+}
+
+html[data-theme="dark"] .notification-item {
+    color: #dce7df;
+}
+
+html[data-theme="dark"] .notification-item.unread {
+    border-left-color: #57a875;
+    background: #203b29;
+}
+
+html[data-theme="dark"] .chat-header p,
+html[data-theme="dark"] .meta-row,
+html[data-theme="dark"] .chat-message small {
+    color: #aab9af;
+}
+
+html[data-theme="dark"] .chat-message.customer {
+    background: #203b29;
+    color: #dce7df;
+}
+
+html[data-theme="dark"] .chat-message.admin {
+    background: #263248;
+    color: #dce5f6;
+}
+
+html[data-theme="dark"] .chat-message.bot {
+    background: #3a3020;
+    color: #e6ca83;
+}
+
+html[data-theme="dark"] td {
+    border-color: #304238;
+    color: #dce7df;
+}
+
+html[data-theme="dark"] .theme-toggle {
+    border-color: rgba(255, 255, 255, .3);
+}
+
+@media (max-width: 768px) {
+    .theme-toggle {
+        width: max-content;
+        margin-top: 2px;
+        padding: 6px 10px;
+    }
+
+    .floating-theme-toggle {
+        top: 12px;
+        right: 12px;
+    }
+}
+
+html[data-theme="dark"] body.admin-page,
+html[data-theme="dark"] body.customer-page {
+    background: #070d12;
+}
+
+html[data-theme="dark"] .admin-sidebar,
+html[data-theme="dark"] .customer-sidebar {
+    border-color: #14251d;
+    background: #050c10;
+}
+
+html[data-theme="dark"] .admin-sidebar nav a:hover,
+html[data-theme="dark"] .admin-sidebar nav a.active,
+html[data-theme="dark"] .customer-sidebar nav a:hover,
+html[data-theme="dark"] .customer-sidebar nav a.active,
+html[data-theme="dark"] .theme-toggle:hover,
+html[data-theme="dark"] .booking-request-filters a:hover,
+html[data-theme="dark"] .booking-request-filters a.active {
+    background: #35ed4a;
+    color: #06120a;
+}
+
+html[data-theme="dark"] .booking-requests-page,
+html[data-theme="dark"] .booking-history-page,
+html[data-theme="dark"] .guest-catalog,
+html[data-theme="dark"] .booking-page,
+html[data-theme="dark"] .chat-page,
+html[data-theme="dark"] body.admin-page:has(.inventory-heading) {
+    background:
+        radial-gradient(ellipse at 42% 34%, rgba(0, 105, 45, .12), transparent 38rem),
+        #070d12;
+}
+
+html[data-theme="dark"] .booking-request-card,
+html[data-theme="dark"] .booking-pending-total,
+html[data-theme="dark"] .booking-history-card,
+html[data-theme="dark"] .booking-history-empty,
+html[data-theme="dark"] .booking-requests-empty,
+html[data-theme="dark"] .guest-inventory-card,
+html[data-theme="dark"] .booking-summary,
+html[data-theme="dark"] .booking-form-card,
+html[data-theme="dark"] .inventory-form-card,
+html[data-theme="dark"] .inventory-card,
+html[data-theme="dark"] .refund-card,
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .form-container,
+html[data-theme="dark"] .room-card,
+html[data-theme="dark"] .dashboard-card,
+html[data-theme="dark"] .payment-card,
+html[data-theme="dark"] .notification-card,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .chat-shell {
+    border-color: #1b292d;
+    background: #0e1519;
+}
+
+html[data-theme="dark"] .booking-request-filters,
+html[data-theme="dark"] .guest-availability-search,
+html[data-theme="dark"] .guest-catalog-count,
+html[data-theme="dark"] .inventory-photo-section,
+html[data-theme="dark"] .inventory-photo-preview,
+html[data-theme="dark"] .inventory-empty,
+html[data-theme="dark"] .refund-detail,
+html[data-theme="dark"] .inventory-type,
+html[data-theme="dark"] .inventory-count,
+html[data-theme="dark"] .inventory-upload-button,
+html[data-theme="dark"] .booking-history-dates,
+html[data-theme="dark"] .booking-request-facts,
+html[data-theme="dark"] .chat-box,
+html[data-theme="dark"] .notification-item,
+html[data-theme="dark"] table {
+    border-color: #1b292d;
+    background: #090f13;
+}
+
+html[data-theme="dark"] .booking-history-dates .booking-history-guests,
+html[data-theme="dark"] .inventory-form-intro {
+    border-color: #1b292d;
+}
+
+html[data-theme="dark"] .booking-history-heading h1 em,
+html[data-theme="dark"] .booking-requests-heading h1 em,
+html[data-theme="dark"] .guest-catalog-heading h1 em,
+html[data-theme="dark"] .booking-heading h1 em,
+html[data-theme="dark"] .booking-requests-eyebrow,
+html[data-theme="dark"] .booking-history-eyebrow,
+html[data-theme="dark"] .guest-catalog-eyebrow,
+html[data-theme="dark"] .booking-eyebrow,
+html[data-theme="dark"] .booking-summary-label,
+html[data-theme="dark"] .inventory-eyebrow,
+html[data-theme="dark"] .inventory-step,
+html[data-theme="dark"] .booking-history-amounts strong,
+html[data-theme="dark"] .booking-request-prices strong,
+html[data-theme="dark"] .booking-summary-facts strong,
+html[data-theme="dark"] .guest-card-details .price,
+html[data-theme="dark"] .inventory-card-price,
+html[data-theme="dark"] .dashboard-summary-value,
+html[data-theme="dark"] .booking-pending-total strong,
+html[data-theme="dark"] .dashboard-card p,
+html[data-theme="dark"] .booking-history-cancellation a,
+html[data-theme="dark"] .booking-request-facts a,
+html[data-theme="dark"] .inventory-empty a {
+    color: #62f275;
+}
+
+html[data-theme="dark"] .guest-catalog-count,
+html[data-theme="dark"] .booking-pending-total span,
+html[data-theme="dark"] .guest-availability-search > a,
+html[data-theme="dark"] .inventory-count,
+html[data-theme="dark"] .inventory-type,
+html[data-theme="dark"] .inventory-cancel {
+    color: #b6c4bd;
+}
+
+html[data-theme="dark"] .guest-availability-search button,
+html[data-theme="dark"] .guest-inventory-card .room-content > .btn,
+html[data-theme="dark"] .inventory-detail-book,
+html[data-theme="dark"] .booking-form .booking-submit,
+html[data-theme="dark"] .booking-history-browse,
+html[data-theme="dark"] .booking-history-empty a,
+html[data-theme="dark"] .guest-booking-choices > .guest-book-now,
+html[data-theme="dark"] .booking-form .booking-submit,
+html[data-theme="dark"] .booking-history-browse,
+html[data-theme="dark"] .booking-history-empty a,
+html[data-theme="dark"] .booking-request-approve,
+html[data-theme="dark"] .inventory-add-link,
+html[data-theme="dark"] .inventory-save-button,
+html[data-theme="dark"] .inventory-edit-link,
+html[data-theme="dark"] .submit-btn,
+html[data-theme="dark"] .action-btn {
+    border-color: #35ed4a;
+    background: #35ed4a;
+    color: #06120a;
+}
+
+html[data-theme="dark"] .guest-availability-search button:hover,
+html[data-theme="dark"] .guest-inventory-card .room-content > .btn:hover,
+html[data-theme="dark"] .inventory-detail-book:hover,
+html[data-theme="dark"] .booking-form .booking-submit:hover,
+html[data-theme="dark"] .booking-history-browse:hover,
+html[data-theme="dark"] .booking-history-empty a:hover,
+html[data-theme="dark"] .guest-booking-choices > .guest-book-now:hover,
+html[data-theme="dark"] .booking-form .booking-submit:hover,
+html[data-theme="dark"] .booking-history-browse:hover,
+html[data-theme="dark"] .booking-history-empty a:hover,
+html[data-theme="dark"] .booking-request-approve:hover,
+html[data-theme="dark"] .inventory-add-link:hover,
+html[data-theme="dark"] .inventory-save-button:hover,
+html[data-theme="dark"] .inventory-edit-link:hover,
+html[data-theme="dark"] .submit-btn:hover,
+html[data-theme="dark"] .action-btn:hover {
+    border-color: #27d83c;
+    background: #27d83c;
+    color: #06120a;
+}
+
+html[data-theme="dark"] .auth-page .form-container h1,
+html[data-theme="dark"] .auth-page .form-group label,
+html[data-theme="dark"] .auth-page .auth-switch {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .auth-page .auth-brand {
+    color: #91e6a3;
+}
+
+html[data-theme="dark"] .auth-page .auth-brand span {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .auth-page .form-group input {
+    border-color: #3a4d41;
+    background: #111a15;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .auth-page .form-group input::placeholder {
+    color: #aab8ae;
+}
+
+html[data-theme="dark"] .auth-page .auth-error {
+    border-color: #693b3b;
+    background: #2b1718;
+}
+
+html[data-theme="dark"] .guest-empty-state {
+    border-color: #304238;
+    background: #0e1519;
+}
+
+html[data-theme="dark"] .guest-empty-icon {
+    background: #203b29;
+    color: #a7dbb2;
+}
+
+html[data-theme="dark"] .guest-empty-state h2,
+html[data-theme="dark"] .guest-inventory-card .room-content h2 {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .guest-empty-state p {
+    color: #b6c4bd;
+}
+
+html[data-theme="dark"] .home-page .feature-link {
+    color: #91e6a3;
+}
+
+html[data-theme="dark"] .account-dashboard-heading h1,
+html[data-theme="dark"] .account-dashboard-card h2,
+html[data-theme="dark"] .account-dashboard-note h2 {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .account-dashboard-card,
+html[data-theme="dark"] .account-dashboard-note {
+    border-color: #304238;
+    background: #0e1519;
+    color: #dce7df;
+}
+
+html[data-theme="dark"] .customer-profile-field label,
+html[data-theme="dark"] .customer-profile-actions a {
+    color: #dce7df;
+}
+
+html[data-theme="dark"] .customer-profile-field input {
+    border-color: #2a3a3b;
+    background: #080f12;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .customer-profile-field input[readonly] {
+    background: #152119;
+}
+
+html[data-theme="dark"] .customer-profile-field small {
+    color: #a6b5ac;
+}
+
+html[data-theme="dark"] .customer-profile-photo-preview {
+    background: #174a31;
+    color: #e5f3eb;
+}
+
+html[data-theme="dark"] .customer-profile-status {
+    border-color: #315a3c;
+    background: #203b29;
+    color: #a6ddb0;
+}
+
+html[data-theme="dark"] .customer-profile-error {
+    border-color: #65413b;
+    background: #3c2925;
+    color: #e8aaa0;
+}
+
+html[data-theme="dark"] .account-dashboard-card p,
+html[data-theme="dark"] .account-dashboard-note p {
+    color: #b6c4bd;
+}
+
+html[data-theme="dark"] .inventory-detail-information h2,
+html[data-theme="dark"] .booking-history-card-top h2,
+html[data-theme="dark"] .booking-history-empty h2 {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .inventory-detail-information p,
+html[data-theme="dark"] .booking-history-heading p,
+html[data-theme="dark"] .booking-history-empty p {
+    color: #b6c4bd;
+}
+
+html[data-theme="dark"] .booking-history-card,
+html[data-theme="dark"] .booking-history-empty {
+    border-color: #304238;
+    background: #0e1519;
+    color: #dce7df;
+}
+
+html[data-theme="dark"] .booking-history-dates {
+    border-color: #304238;
+    background: #152119;
+}
+
+html[data-theme="dark"] .booking-history-dates > div > strong,
+html[data-theme="dark"] .booking-history-event-title > strong,
+html[data-theme="dark"] .booking-history-amounts > strong {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .account-dashboard-card:hover {
+    border-color: #526b5b;
+}
+
+html[data-theme="dark"] .auth-page.login-page {
+    background:
+        linear-gradient(135deg, rgba(3, 10, 7, .9), rgba(3, 10, 7, .76)),
+        url("images/frontpage.jpg") center / cover fixed;
+}
+
+html[data-theme="dark"] .home-page .login-btn,
+html[data-theme="dark"] .home-page .hero-buttons .btn:not(.secondary),
+html[data-theme="dark"] .guest-catalog .login-btn,
+html[data-theme="dark"] .auth-page .submit-btn {
+    border-color: #368a63;
+    background: #237a53;
+    color: #f3fff6 !important;
+}
+
+html[data-theme="dark"] .home-page .login-btn:hover,
+html[data-theme="dark"] .home-page .hero-buttons .btn:not(.secondary):hover,
+html[data-theme="dark"] .guest-catalog .login-btn:hover,
+html[data-theme="dark"] .auth-page .submit-btn:hover {
+    border-color: #479c74;
+    background: #2c8a60;
+    color: #fff !important;
+}
+
+html[data-theme="dark"] .home-page .login-btn,
+html[data-theme="dark"] .home-page .hero-buttons .btn,
+html[data-theme="dark"] .home-page .hero-buttons .btn:not(.secondary),
+html[data-theme="dark"] .guest-catalog .login-btn,
+html[data-theme="dark"] .guest-availability-search button,
+html[data-theme="dark"] .guest-inventory-card .room-content > .btn,
+html[data-theme="dark"] .inventory-detail-book,
+html[data-theme="dark"] .guest-booking-choices > .guest-book-now,
+html[data-theme="dark"] .auth-page .submit-btn {
+    border: 1px solid #5b6860;
+    background: #303a34;
+    color: #f4f7f4 !important;
+}
+
+html[data-theme="dark"] .home-page .login-btn:hover,
+html[data-theme="dark"] .home-page .hero-buttons .btn:hover,
+html[data-theme="dark"] .home-page .hero-buttons .btn:not(.secondary):hover,
+html[data-theme="dark"] .guest-catalog .login-btn:hover,
+html[data-theme="dark"] .guest-availability-search button:hover,
+html[data-theme="dark"] .guest-inventory-card .room-content > .btn:hover,
+html[data-theme="dark"] .inventory-detail-book:hover,
+html[data-theme="dark"] .guest-booking-choices > .guest-book-now:hover,
+html[data-theme="dark"] .auth-page .submit-btn:hover {
+    border-color: #76847a;
+    background: #3a463f;
+    color: #fff !important;
+}
+
+html[data-theme="dark"] .customer-chat-thread {
+    border-color: #1b292d;
+    background: #080f12;
+}
+
+html[data-theme="dark"] .customer-chat-message {
+    border-color: #1b292d;
+    background: #0e1519;
+}
+
+html[data-theme="dark"] .customer-chat-message.is-customer {
+    border-color: #315a3c;
+    background: #14251d;
+}
+
+html[data-theme="dark"] .customer-chat-message span {
+    color: #a6ddb0;
+}
+
+html[data-theme="dark"] .customer-chat-message p {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .customer-chat-message small {
+    color: #9eada4;
+}
+
+html[data-theme="dark"] .customer-message-form label {
+    color: #dce7df;
+}
+
+html[data-theme="dark"] .customer-message-form textarea {
+    border-color: #2a3a3b;
+    background: #080f12;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .customer-messages-main .booking-history-notice {
+    border-color: #315a3c;
+    background: #203b29;
+    color: #a6ddb0;
+}
+
+html[data-theme="dark"] .customer-messages-main .booking-history-notice.is-error {
+    border-color: #65413b;
+    background: #3c2925;
+    color: #e8aaa0;
+}
+
+html[data-theme="dark"] body.admin-page button,
+html[data-theme="dark"] body.customer-page button,
+html[data-theme="dark"] body.guest-catalog button,
+html[data-theme="dark"] body.booking-page button,
+html[data-theme="dark"] body.auth-page button,
+html[data-theme="dark"] body.home-page button,
+html[data-theme="dark"] body.admin-page .admin-primary-link,
+html[data-theme="dark"] body.admin-page .admin-secondary-link,
+html[data-theme="dark"] body.admin-page .admin-secondary-button,
+html[data-theme="dark"] body.admin-page .admin-booking-actions button,
+html[data-theme="dark"] body.admin-page .customer-profile-logout,
+html[data-theme="dark"] body.customer-page .booking-history-browse,
+html[data-theme="dark"] body.customer-page .guest-inventory-card .room-content > .btn,
+html[data-theme="dark"] body.customer-page .guest-booking-choices > a,
+html[data-theme="dark"] body.customer-page .guest-availability-search button,
+html[data-theme="dark"] body.customer-page .booking-form .booking-submit,
+html[data-theme="dark"] body.customer-page .submit-btn,
+html[data-theme="dark"] body.guest-catalog .guest-inventory-card .room-content > .btn,
+html[data-theme="dark"] body.guest-catalog .guest-booking-choices > a,
+html[data-theme="dark"] body.guest-catalog .guest-availability-search button,
+html[data-theme="dark"] body.booking-page .booking-form .booking-submit,
+html[data-theme="dark"] body.auth-page .submit-btn,
+html[data-theme="dark"] body.home-page .hero-buttons .btn,
+html[data-theme="dark"] body.home-page .navbar .login-btn {
+    border-color: #4b5650;
+    background: #343a36;
+    color: #f4f7f4;
+}
+
+html[data-theme="dark"] body.admin-page button:hover,
+html[data-theme="dark"] body.customer-page button:hover,
+html[data-theme="dark"] body.guest-catalog button:hover,
+html[data-theme="dark"] body.booking-page button:hover,
+html[data-theme="dark"] body.auth-page button:hover,
+html[data-theme="dark"] body.home-page button:hover,
+html[data-theme="dark"] body.admin-page .admin-primary-link:hover,
+html[data-theme="dark"] body.admin-page .admin-secondary-link:hover,
+html[data-theme="dark"] body.admin-page .admin-secondary-button:hover,
+html[data-theme="dark"] body.admin-page .admin-booking-actions button:hover,
+html[data-theme="dark"] body.customer-page .booking-history-browse:hover,
+html[data-theme="dark"] body.customer-page .guest-inventory-card .room-content > .btn:hover,
+html[data-theme="dark"] body.customer-page .guest-booking-choices > a:hover,
+html[data-theme="dark"] body.customer-page .booking-form .booking-submit:hover,
+html[data-theme="dark"] body.guest-catalog .guest-inventory-card .room-content > .btn:hover,
+html[data-theme="dark"] body.guest-catalog .guest-booking-choices > a:hover,
+html[data-theme="dark"] body.booking-page .booking-form .booking-submit:hover,
+html[data-theme="dark"] body.auth-page .submit-btn:hover,
+html[data-theme="dark"] body.home-page .hero-buttons .btn:hover,
+html[data-theme="dark"] body.home-page .navbar .login-btn:hover {
+    border-color: #626c65;
+    background: #252b28;
+    color: #fff;
+}
+
+html[data-theme="dark"] body.admin-page button:not(.admin-booking-reject):not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):not([value="rejected"]),
+html[data-theme="dark"] body.customer-page button:not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout),
+html[data-theme="dark"] body.guest-catalog button:not(.theme-toggle),
+html[data-theme="dark"] body.booking-page button:not(.theme-toggle),
+html[data-theme="dark"] body.auth-page button:not(.theme-toggle),
+html[data-theme="dark"] body.home-page button:not(.theme-toggle),
+html[data-theme="dark"] body a.btn,
+html[data-theme="dark"] body.admin-page .admin-primary-link,
+html[data-theme="dark"] body.admin-page .admin-secondary-link,
+html[data-theme="dark"] body.admin-page .admin-secondary-button:not([value="rejected"]),
+html[data-theme="dark"] body.customer-page .booking-history-browse,
+html[data-theme="dark"] body.customer-page .guest-booking-choices > a,
+html[data-theme="dark"] body.customer-page .guest-inventory-card .room-content > .btn,
+html[data-theme="dark"] body.guest-catalog .booking-history-browse,
+html[data-theme="dark"] body.guest-catalog .guest-booking-choices > a,
+html[data-theme="dark"] body.guest-catalog .guest-inventory-card .room-content > .btn,
+html[data-theme="dark"] body.home-page .hero-buttons .btn,
+html[data-theme="dark"] body.home-page .hero-buttons .btn:not(.secondary) {
+    border-color: #35ed4a;
+    background: #35ed4a;
+    color: #06120a !important;
+}
+
+html[data-theme="dark"] body.admin-page button:not(.admin-booking-reject):not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):not([value="rejected"]):hover,
+html[data-theme="dark"] body.customer-page button:not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):hover,
+html[data-theme="dark"] body.guest-catalog button:not(.theme-toggle):hover,
+html[data-theme="dark"] body.booking-page button:not(.theme-toggle):hover,
+html[data-theme="dark"] body.auth-page button:not(.theme-toggle):hover,
+html[data-theme="dark"] body.home-page button:not(.theme-toggle):hover,
+html[data-theme="dark"] body a.btn:hover,
+html[data-theme="dark"] body.admin-page .admin-primary-link:hover,
+html[data-theme="dark"] body.admin-page .admin-secondary-link:hover,
+html[data-theme="dark"] body.admin-page .admin-secondary-button:not([value="rejected"]):hover,
+html[data-theme="dark"] body.customer-page .booking-history-browse:hover,
+html[data-theme="dark"] body.customer-page .guest-booking-choices > a:hover,
+html[data-theme="dark"] body.customer-page .guest-inventory-card .room-content > .btn:hover,
+html[data-theme="dark"] body.guest-catalog .booking-history-browse:hover,
+html[data-theme="dark"] body.guest-catalog .guest-booking-choices > a:hover,
+html[data-theme="dark"] body.guest-catalog .guest-inventory-card .room-content > .btn:hover,
+html[data-theme="dark"] body.home-page .hero-buttons .btn:hover,
+html[data-theme="dark"] body.home-page .hero-buttons .btn:not(.secondary):hover {
+    border-color: #62f275;
+    background: #62f275;
+    color: #06120a !important;
+}
+
+html[data-theme="dark"] body.admin-page .admin-booking-actions .admin-booking-reject,
+html[data-theme="dark"] body.admin-page .admin-secondary-button[value="rejected"] {
+    border-color: #65413b;
+    background: #3c2925;
+    color: #e8aaa0;
+}
+
+html[data-theme="dark"] body.admin-page .admin-booking-actions .admin-booking-reject:hover,
+html[data-theme="dark"] body.admin-page .admin-secondary-button[value="rejected"]:hover {
+    border-color: #8f514a;
+    background: #52332e;
+    color: #ffe0dc;
+}
+
+html[data-theme="dark"] body .theme-toggle {
+    border-color: #315744;
+    background: #10251c;
+    color: #dce9df;
+}
+
+html[data-theme="dark"] body .theme-toggle:hover {
+    border-color: #4a795d;
+    background: #174a31;
+    color: #fff;
+}
+
+html[data-theme="dark"] body.admin-page .customer-profile-logout,
+html[data-theme="dark"] body.customer-page .customer-profile-logout {
+    border-color: #65413b;
+    background: #3c2925;
+    color: #e8aaa0;
+}
+
+html[data-theme="dark"] body.admin-page .customer-profile-logout:hover,
+html[data-theme="dark"] body.customer-page .customer-profile-logout:hover {
+    border-color: #8f514a;
+    background: #52332e;
+    color: #ffe0dc;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-heading .customer-chat-close {
+    border-color: transparent;
+    background: transparent;
+    color: #c2cec5;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-heading .customer-chat-close:hover {
+    background: #26372c;
+    color: #f1f5f2;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-panel {
+    border-color: #2a3a31;
+    background: #111a15;
+    color: #e4ece6;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, .48);
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-heading,
+html[data-theme="dark"] body.customer-page .customer-chat-widget-form {
+    border-color: #26372c;
+    background: #0e1712;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-title small,
+html[data-theme="dark"] body.customer-page .customer-chat-expand,
+html[data-theme="dark"] body.customer-page .customer-chat-empty {
+    color: #aab8ae;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-expand:hover {
+    background: #26372c;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-thread {
+    background: #111a15;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-thread .customer-chat-message {
+    border-color: #2d4034;
+    background: #1a2820;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-thread .customer-chat-message.is-customer {
+    border-color: #45417f;
+    background: #29264b;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-thread .customer-chat-message span,
+html[data-theme="dark"] body.customer-page .customer-chat-widget-thread .customer-chat-message p,
+html[data-theme="dark"] body.customer-page .customer-chat-widget-thread .customer-chat-message small {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-thread .customer-chat-message span {
+    color: #c3d0c7;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-thread .customer-chat-message small {
+    color: #aab8ae;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-form textarea {
+    border-color: #304238;
+    background: #111a15;
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-widget-form textarea::placeholder {
+    color: #93a197;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-feedback {
+    color: #a6ddb0;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-feedback.is-error {
+    color: #f0aaa0;
+}
+
+html[data-theme="dark"] .booking-payment-estimate {
+    border-color: #304238;
+    background: #152119;
+}
+
+html[data-theme="dark"] .booking-payment-estimate span {
+    color: #a4cbb0;
+}
+
+html[data-theme="dark"] .booking-payment-estimate strong {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-launcher,
+html[data-theme="dark"] body.customer-page .customer-chat-widget-form button {
+    border-color: transparent;
+    background: #8b83f4;
+    color: #fff;
+}
+
+html[data-theme="dark"] body.customer-page .customer-chat-launcher:hover,
+html[data-theme="dark"] body.customer-page .customer-chat-widget-form button:hover {
+    border-color: transparent;
+    background: #7068e8;
+    color: #fff;
+}
+
+html[data-theme="dark"] .top-profile-dropdown .profile-theme-toggle {
+    border-color: #315744 !important;
+    background: #10251c !important;
+    color: #dce9df !important;
+}
+
+html[data-theme="dark"] .top-profile-dropdown .profile-theme-toggle:hover {
+    border-color: #4a795d !important;
+    background: #174a31 !important;
+    color: #fff !important;
+}
+
+html[data-theme="dark"] .top-profile-dropdown .customer-profile-logout {
+    border-color: #65413b !important;
+    background: #3c2925 !important;
+    color: #e8aaa0 !important;
+}
+
+html[data-theme="dark"] .top-profile-dropdown .customer-profile-logout:hover {
+    border-color: #8f514a !important;
+    background: #52332e !important;
+    color: #ffe0dc !important;
+}

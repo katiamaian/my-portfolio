@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Support\ResortInventory;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class AdminInventoryController extends Controller
+{
+    public function index(string $category): View
+    {
+        $definition = ResortInventory::definition($category);
+
+        return view('admin.inventory.index', [
+            'category' => $category,
+            'definition' => $definition,
+            'items' => DB::table($definition['table'])
+                ->orderByDesc('id')
+                ->get(),
+        ]);
+    }
+
+    public function create(string $category): View
+    {
+        return view('admin.inventory.form', [
+            'category' => $category,
+            'definition' => ResortInventory::definition($category),
+            'item' => null,
+        ]);
+    }
+
+    public function store(Request $request, string $category): RedirectResponse
+    {
+        $definition = ResortInventory::definition($category);
+        $data = $this->validatedListing($request, $category);
+        $now = now();
+
+        DB::table($definition['table'])->insert(array_merge($data, [
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]));
+
+        return redirect()
+            ->route('admin.inventory.index', ['category' => $category])
+            ->with('status', $definition['singular'].' added to the catalog.');
+    }
+
+    public function edit(string $category, int $item): View
+    {
+        $definition = ResortInventory::definition($category);
+        $record = DB::table($definition['table'])->where('id', $item)->first();
+        abort_if($record === null, 404);
+
+        return view('admin.inventory.form', [
+            'category' => $category,
+            'definition' => $definition,
+            'item' => $record,
+        ]);
+    }
+
+    public function update(Request $request, string $category, int $item): RedirectResponse
+    {
+        $definition = ResortInventory::definition($category);
+        $record = DB::table($definition['table'])->where('id', $item)->first();
+        abort_if($record === null, 404);
+
+        $data = $this->validatedListing($request, $category, $record);
+        $data['updated_at'] = now();
+
+        DB::table($definition['table'])->where('id', $item)->update($data);
+
+        return redirect()
+            ->route('admin.inventory.index', ['category' => $category])
+            ->with('status', $definition['singular'].' listing updated.');
+    }
+
+    private function validatedListing(Request $request, string $category, ?object $current = null): array
+    {
+        $definition = ResortInventory::definition($category);
+        $nameField = $definition['name_field'];
+        $rules = [
+            $nameField => ['required', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:10000'],
+            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
+            'status' => ['required', Rule::in(['available', 'maintenance'])],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            'remove_image' => ['sometimes', 'boolean'],
+        ];
+
+        if ($category === 'rooms') {
+            $rules['room_type'] = ['required', 'string', 'max:50'];
+        }
+
+        $validated = $request->validate($rules);
+        $data = [
+            $nameField => trim($validated[$nameField]),
+            'description' => isset($validated['description']) ? trim($validated['description']) : null,
+            'capacity' => $validated['capacity'],
+            'price' => $validated['price'],
+            'status' => $validated['status'],
+            'image' => $current->image ?? null,
+        ];
+
+        if ($category === 'rooms') {
+            $data['room_type'] = trim($validated['room_type']);
+        }
+
+        if ($request->boolean('remove_image')) {
+            $data['image'] = null;
+        }
+
+        if ($request->hasFile('image')) {
+            $directory = public_path('uploads');
+            if (! is_dir($directory) && ! mkdir($directory, 0755, true) && ! is_dir($directory)) {
+                throw new \RuntimeException('The upload directory could not be created.');
+            }
+
+            $file = $request->file('image');
+            $filename = $file->hashName();
+            $file->move($directory, $filename);
+            $data['image'] = 'uploads/'.$filename;
+        }
+
+        return $data;
+    }
+}

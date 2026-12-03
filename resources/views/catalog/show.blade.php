@@ -1,0 +1,57 @@
+@extends('layouts.public')
+
+@php
+    $name = $item->{$definition['name_field']};
+@endphp
+
+@section('title', $name)
+
+@section('content')
+<main class="booking-main">
+    <a class="booking-back-link" href="{{ route($category) }}">&larr; Back to {{ strtolower($definition['label']) }}</a>
+
+    <div class="booking-layout inventory-detail-layout">
+        <aside class="booking-summary">
+            <div class="booking-summary-photo">
+                @if ($item->image)
+                    <img src="{{ asset($item->image) }}" alt="{{ $name }}">
+                @else
+                    <span aria-hidden="true">⌂</span>
+                @endif
+                <span class="booking-summary-tag">{{ $definition['singular'] }}</span>
+            </div>
+            <div class="booking-summary-content">
+                <span class="booking-summary-label">{{ $definition['label'] }}</span>
+                <h1>{{ $name }}</h1>
+                <p class="booking-summary-description">{{ $item->description ?: 'More information about this option is available from the resort.' }}</p>
+                <div class="booking-summary-facts">
+                    <span>Up to {{ $item->capacity }} guests</span>
+                    <strong>₱{{ number_format((float) $item->price, 2) }}<small> / {{ $definition['price_unit'] }}</small></strong>
+                </div>
+                <p class="guest-availability-badge {{ $item->status === 'available' ? 'is-available' : 'is-unavailable' }}">
+                    {{ $item->status === 'available' ? 'Available to request' : 'Currently unavailable' }}
+                </p>
+                @if ($item->status === 'available')
+                    @auth
+                        <a class="btn inventory-detail-book" href="{{ route('booking.create', ['category' => $category, 'item' => $item->id]) }}">Book this {{ strtolower($definition['singular']) }}</a>
+                    @else
+                        <a class="btn inventory-detail-book" href="{{ route('login') }}">Log in to book</a>
+                    @endauth
+                @endif
+            </div>
+        </aside>
+
+        <section class="booking-form-card inventory-detail-information">
+            <span class="booking-eyebrow">YOUR RESORT EXPERIENCE</span>
+            <h2>About this {{ strtolower($definition['singular']) }}</h2>
+            <p>{{ $item->description ?: 'The resort has not added a description for this option yet.' }}</p>
+            @if ($definition['type_field'])
+                <p><strong>Type:</strong> {{ $item->{$definition['type_field']} }}</p>
+            @endif
+            <p><strong>Capacity:</strong> Up to {{ $item->capacity }} guests</p>
+            <p><strong>Price:</strong> ₱{{ number_format((float) $item->price, 2) }} per {{ $definition['price_unit'] }}</p>
+            <a class="booking-back-link" href="{{ route('booking.start') }}">Browse booking options</a>
+        </section>
+    </div>
+</main>
+@endsection
