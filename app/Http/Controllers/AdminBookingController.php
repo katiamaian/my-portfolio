@@ -151,6 +151,7 @@ class AdminBookingController extends Controller
                 ->update([
                     'status' => $validated['status'],
                     'payment_status' => $validated['status'] === 'approved' ? 'paid' : $record->payment_status,
+                    'customer_notification_read_at' => null,
                     'updated_at' => now(),
                 ]);
 

@@ -1,8 +1,14 @@
 (function () {
-    var storageKey = document.body && document.body.classList.contains("admin-page")
-        ? "mpark-admin-theme"
-        : "mpark-theme";
+    var storageKey = "mpark-theme";
     var savedTheme = window.localStorage.getItem(storageKey);
+
+    if (!savedTheme) {
+        savedTheme = window.localStorage.getItem("mpark-admin-theme");
+
+        if (savedTheme === "dark" || savedTheme === "light") {
+            window.localStorage.setItem(storageKey, savedTheme);
+        }
+    }
 
     if (savedTheme === "dark") {
         document.documentElement.dataset.theme = "dark";
@@ -37,5 +43,23 @@
         });
 
         updateToggles();
+    });
+
+    window.addEventListener("storage", function (event) {
+        if (event.key !== storageKey) {
+            return;
+        }
+
+        if (event.newValue === "dark") {
+            document.documentElement.dataset.theme = "dark";
+        } else {
+            delete document.documentElement.dataset.theme;
+        }
+
+        document.querySelectorAll("[data-theme-toggle]").forEach(function (toggle) {
+            var isDark = document.documentElement.dataset.theme === "dark";
+            toggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+            toggle.setAttribute("aria-pressed", String(isDark));
+        });
     });
 })();

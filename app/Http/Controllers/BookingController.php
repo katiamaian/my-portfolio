@@ -151,6 +151,12 @@ class BookingController extends Controller
 
     public function index(Request $request): View
     {
+        DB::table('bookings')
+            ->where('user_id', Auth::id())
+            ->whereIn('status', ['approved', 'rejected'])
+            ->whereNull('customer_notification_read_at')
+            ->update(['customer_notification_read_at' => now()]);
+
         $categoryColumns = [
             'rooms' => 'room_id',
             'cottages' => 'cottage_id',

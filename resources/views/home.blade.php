@@ -11,21 +11,36 @@
     </script>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app-pages.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/landing.css').'?v='.filemtime(public_path('css/landing.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/theme-mode.css').'?v='.filemtime(public_path('css/theme-mode.css')) }}">
 </head>
 <body class="home-page">
 
 <header class="navbar">
     <a class="logo" href="{{ route('home') }}">
-        MITCHELL'S <span>PARK</span>
+        <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="img">
+                <path d="M31 48c-3-14-1-28 7-39 5 11 3 25-2 36" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M34 27C25 18 16 16 8 20c7 2 12 6 17 12M37 21c8-8 16-9 23-6-8 3-13 7-17 13M31 35c-7-7-15-9-23-6 8 3 13 7 17 12M36 32c7-5 14-6 21-3-7 3-12 7-16 12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12 50c8-5 32-5 40 0M20 56c8-3 16-3 24 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            </svg>
+        </span>
+        <span class="brand-copy"><strong>MITCHELL'S <b>PARK</b></strong><small>Resort &amp; Staycation</small></span>
     </a>
 
     <nav>
+        <a class="nav-home active" href="{{ route('home') }}">Home</a>
         <a href="{{ route('rooms') }}">Rooms</a>
         <a href="{{ route('cottages') }}">Cottages</a>
         <a href="{{ route('events') }}">Events</a>
+        <a href="#about">About</a>
         @guest
-            <a href="{{ route('login') }}">Login</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <a class="login-link" href="{{ route('login') }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c.8-4 3.2-6 7-6s6.2 2 7 6" fill="currentColor"/></svg>
+                Login
+            </a>
+            <a href="{{ route('register') }}">Create Account</a>
         @else
             <a href="{{ route('dashboard') }}">Dashboard</a>
             <a href="{{ route('bookings.index') }}">My bookings</a>
@@ -34,51 +49,167 @@
                 <button class="login-btn" type="submit">Log out</button>
             </form>
         @endguest
-        <button class="theme-toggle public-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"></button>
+        <a class="book-now" href="{{ route('booking.start') }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v4M17 3v4M3 10h18M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+            Book Now
+        </a>
+        <button class="theme-toggle public-theme-toggle landing-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"></button>
     </nav>
 </header>
 
-<section class="hero">
-    <div class="hero-content">
-        <p class="small-title">WELCOME TO</p>
-        <h1>MITCHELL'S PARK</h1>
-        <p>Relax, enjoy and create unforgettable memories.</p>
-        <div class="hero-buttons">
-            <a href="{{ route('booking.start') }}" class="btn">Start a booking</a>
-            <a href="{{ route('register') }}" class="btn secondary">Create Account</a>
+<main>
+    <section class="hero" id="hero-slider">
+        <button class="hero-arrow hero-arrow-left" type="button" aria-label="Previous slide">‹</button>
+        <div class="hero-content">
+            <p class="small-title">Welcome to</p>
+            <h1>MITCHELL'S <span>PARK</span></h1>
+            <p class="hero-tagline">Relax, enjoy and create unforgettable memories.</p>
         </div>
-    </div>
-</section>
+        <button class="hero-arrow hero-arrow-right" type="button" aria-label="Next slide">›</button>
+        <div class="hero-dots" aria-label="Choose hero photo">
+            <button type="button" class="active" aria-label="Show photo 1"></button>
+            <button type="button" aria-label="Show photo 2"></button>
+        </div>
 
-<section class="features">
-    <h2>Our Resort Services</h2>
-    <div class="feature-container">
-        <a class="feature-card" href="{{ route('rooms') }}">
-            <h3>Rooms</h3>
-            <p>Comfortable rooms for couples, families and groups.</p>
-            <span class="feature-link">Explore rooms <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="feature-card" href="{{ route('cottages') }}">
-            <h3>Cottages</h3>
-            <p>Find a private place to relax and enjoy your visit.</p>
-            <span class="feature-link">Explore cottages <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="feature-card" href="{{ route('events') }}">
-            <h3>Entertainment Hall</h3>
-            <p>Book our hall for parties, meetings and events.</p>
-            <span class="feature-link">Explore venues <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="feature-card" href="{{ route('booking.start') }}">
-            <h3>Online Booking</h3>
-            <p>Check availability and reserve your stay online.</p>
-            <span class="feature-link">Start booking <span aria-hidden="true">→</span></span>
-        </a>
-    </div>
-</section>
+        <form class="availability-bar" id="availability-form" method="GET" action="{{ route('rooms') }}">
+            <label class="availability-field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v4M17 3v4M3 10h18M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span><strong>Check In</strong><input type="date" name="check_in" min="{{ today()->toDateString() }}" aria-label="Check-in date"></span>
+            </label>
+            <label class="availability-field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v4M17 3v4M3 10h18M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+                <span><strong>Check Out</strong><input type="date" name="check_out" min="{{ today()->toDateString() }}" aria-label="Check-out date"></span>
+            </label>
+            <label class="availability-field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" fill="currentColor"/><circle cx="17" cy="9" r="2.5" fill="currentColor"/><path d="M3 20c.6-4.5 3-7 6-7s5.4 2.5 6 7M14 14c3.8.2 5.8 2.2 6.5 6" fill="currentColor"/></svg>
+                <span><strong>Guests</strong><select name="guests" aria-label="Number of guests"><option>1 Guest</option><option>2 Guests</option><option>3 Guests</option><option>4 Guests</option><option>5+ Guests</option></select></span>
+            </label>
+            <label class="availability-field">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18v9H3zM5 11V7h14v4M7 16h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                <span><strong>Room / Cottage</strong><select id="availability-category" aria-label="Accommodation type"><option value="rooms">Choose Option</option><option value="rooms">Rooms</option><option value="cottages">Cottages</option></select></span>
+            </label>
+            <button class="availability-search" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Search Availability
+            </button>
+        </form>
+    </section>
+
+    <section class="room-section" id="about">
+        <div class="section-heading">
+            <div>
+                <span class="heading-rule"></span>
+                <h2>Our <strong>Rooms &amp; Cottages</strong></h2>
+                <p>Choose the perfect place for your stay.</p>
+            </div>
+            <a class="view-all" href="{{ route('rooms') }}">View All Rooms <span aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="landing-room-grid">
+            @forelse ($featuredItems as $item)
+                <article class="landing-room-card">
+                    <a class="landing-room-image" href="{{ route('inventory.show', ['category' => $item->category, 'item' => $item->id]) }}">
+                        @if ($item->image)
+                            <img src="{{ asset($item->image) }}" alt="{{ $item->name }}">
+                        @else
+                            <span class="landing-room-placeholder" aria-hidden="true">⌂</span>
+                        @endif
+                        <span class="room-type-tag">{{ $item->type }}</span>
+                    </a>
+                    <div class="landing-room-content">
+                        <h3>{{ $item->name }}</h3>
+                        <p><span aria-hidden="true">♟</span> {{ $item->capacity }} Guests</p>
+                        <p><span aria-hidden="true">▱</span> {{ $item->beds }} Beds</p>
+                        <div class="landing-room-footer">
+                            <strong>₱{{ number_format((float) $item->price, 0) }} <small>/ night</small></strong>
+                            <a href="{{ route('booking.create', ['category' => $item->category, 'item' => $item->id]) }}">Book Now <span aria-hidden="true">→</span></a>
+                        </div>
+                    </div>
+                </article>
+            @empty
+                @foreach ([['Rooms','Room','2 Guests','1 Queen Bed','₱2,000','rooms'],['Cottages','Cottage','4 Guests','2 Beds','₱3,500','cottages'],['Villas','Villa','6 Guests','3 Beds','₱5,000','cottages']] as $fallback)
+                    <article class="landing-room-card">
+                        <a class="landing-room-image" href="{{ route($fallback[5]) }}">
+                            <span class="landing-room-placeholder" aria-hidden="true">⌂</span>
+                            <span class="room-type-tag">{{ $fallback[1] }}</span>
+                        </a>
+                        <div class="landing-room-content">
+                            <h3>{{ $fallback[0] }}</h3>
+                            <p><span aria-hidden="true">♟</span> {{ $fallback[2] }}</p>
+                            <p><span aria-hidden="true">▱</span> {{ $fallback[3] }}</p>
+                            <div class="landing-room-footer">
+                                <strong>{{ $fallback[4] }} <small>/ night</small></strong>
+                                <a href="{{ route($fallback[5]) }}">Book Now <span aria-hidden="true">→</span></a>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            @endforelse
+        </div>
+    </section>
+</main>
 
 <script
     src="{{ asset('js/theme-toggle.js') }}"
     defer
 ></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('availability-form');
+        const category = document.getElementById('availability-category');
+        if (form && category) {
+            form.addEventListener('submit', function () {
+                form.action = @json(url('/')) + '/' + category.value;
+            });
+        }
+
+        const slider = document.getElementById('hero-slider');
+        if (!slider) {
+            return;
+        }
+
+        const photos = [
+            @json(asset('css/images/frontpage.jpg')),
+            @json(asset('css/images/913217057_1462427182001448_441633697948283505_n.jpg'))
+        ];
+        const previousButton = slider.querySelector('.hero-arrow-left');
+        const nextButton = slider.querySelector('.hero-arrow-right');
+        const dots = Array.from(slider.querySelectorAll('.hero-dots button'));
+        let currentPhoto = 0;
+
+        function showPhoto(index) {
+            currentPhoto = (index + photos.length) % photos.length;
+            slider.style.backgroundImage =
+                'linear-gradient(90deg, rgba(5, 13, 24, .56) 0%, rgba(5, 13, 24, .18) 58%, rgba(5, 13, 24, .08) 100%), url("' +
+                photos[currentPhoto] +
+                '")';
+
+            dots.forEach(function (dot, dotIndex) {
+                dot.classList.toggle('active', dotIndex === currentPhoto);
+            });
+        }
+
+        previousButton.addEventListener('click', function () {
+            showPhoto(currentPhoto - 1);
+        });
+
+        nextButton.addEventListener('click', function () {
+            showPhoto(currentPhoto + 1);
+        });
+
+        dots.forEach(function (dot, index) {
+            dot.addEventListener('click', function () {
+                showPhoto(index);
+            });
+        });
+
+        photos.forEach(function (photo) {
+            const preload = new Image();
+            preload.src = photo;
+        });
+
+        showPhoto(0);
+    });
+</script>
 </body>
 </html>

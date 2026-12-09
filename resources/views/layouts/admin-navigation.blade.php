@@ -1,9 +1,43 @@
+@php
+    $adminUnreadCount = \Illuminate\Support\Facades\DB::table('chat_messages')
+        ->where('sender_role', 'customer')
+        ->whereNull('read_at')
+        ->count();
+    $pendingBookingCount = \Illuminate\Support\Facades\DB::table('bookings')
+        ->where('status', 'pending')
+        ->count();
+    $adminNotificationCount = $adminUnreadCount + $pendingBookingCount;
+@endphp
+
 <header class="top-account-bar admin-topbar" aria-label="Administrator account header">
     <a class="top-account-brand" href="{{ route('admin.dashboard') }}">
         <span class="top-account-brand-name">MITCHELL'S PARK</span>
         <span class="top-account-brand-subtitle">ADMINISTRATION</span>
     </a>
     <div class="top-account-actions">
+        <details class="top-notification-menu">
+            <summary class="top-notification-button" aria-label="Notifications{{ $adminNotificationCount > 0 ? ': '.$adminNotificationCount.' new' : '' }}">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                    <path d="M10 21h4"></path>
+                </svg>
+                @if ($adminNotificationCount > 0)
+                    <span class="top-notification-badge">{{ $adminNotificationCount > 99 ? '99+' : $adminNotificationCount }}</span>
+                @endif
+            </summary>
+            <div class="top-notification-dropdown">
+                <strong>Notifications</strong>
+                @if ($pendingBookingCount > 0)
+                    <p>{{ $pendingBookingCount }} pending {{ Str::plural('booking', $pendingBookingCount) }}</p>
+                    <a href="{{ route('admin.bookings.index') }}">View booking requests</a>
+                @endif
+                @if ($adminUnreadCount > 0)
+                    <p>{{ $adminUnreadCount }} unread customer {{ Str::plural('message', $adminUnreadCount) }}</p>
+                @elseif ($pendingBookingCount === 0)
+                    <p>No new notifications</p>
+                @endif
+            </div>
+        </details>
         <details class="top-profile-menu">
             <summary>
                 <span class="top-profile-avatar">A</span>

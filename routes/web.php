@@ -14,10 +14,45 @@ use App\Http\Controllers\GuestCatalogController;
 use App\Http\Middleware\AddAdminSecurityHeaders;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 
 Route::get('/', function () {
     if (! auth()->check()) {
-        return view('home');
+        $rooms = DB::table('rooms')
+            ->where('status', 'available')
+            ->orderBy('room_name')
+            ->limit(2)
+            ->get()
+            ->map(fn ($item) => (object) [
+                'name' => $item->room_name,
+                'type' => $item->room_type,
+                'capacity' => $item->capacity,
+                'beds' => '1 Queen Bed',
+                'price' => $item->price,
+                'image' => $item->image,
+                'category' => 'rooms',
+                'id' => $item->id,
+            ]);
+
+        $cottages = DB::table('cottages')
+            ->where('status', 'available')
+            ->orderBy('cottage_name')
+            ->limit(2)
+            ->get()
+            ->map(fn ($item) => (object) [
+                'name' => $item->cottage_name,
+                'type' => 'Cottage',
+                'capacity' => $item->capacity,
+                'beds' => '2 Beds',
+                'price' => $item->price,
+                'image' => $item->image,
+                'category' => 'cottages',
+                'id' => $item->id,
+            ]);
+
+        return view('home', [
+            'featuredItems' => $rooms->concat($cottages)->take(4),
+        ]);
     }
 
     return redirect()->route(auth()->user()->isAdmin() ? 'admin.dashboard' : 'dashboard');

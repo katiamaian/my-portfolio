@@ -15,7 +15,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title') - Mitchell's Park</title>
     <script>
-        if (localStorage.getItem(@json($adminLayout ? 'mpark-admin-theme' : 'mpark-theme')) === 'dark') {
+        if (localStorage.getItem('mpark-theme') === 'dark') {
             document.documentElement.dataset.theme = 'dark';
         }
     </script>

@@ -21,7 +21,7 @@ class ExampleTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee("MITCHELL'S PARK", false)
+            ->assertSee("MITCHELL'S <b>PARK</b>", false)
             ->assertSee('/rooms', false)
             ->assertSee('/cottages', false)
             ->assertSee('/events', false)
