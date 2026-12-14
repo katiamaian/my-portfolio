@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\FirebaseIdTokenVerifier;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Laravel\Socialite\Facades\Socialite;
@@ -14,9 +18,18 @@ use Laravel\Socialite\Two\User as GoogleUser;
 
 class AuthController extends Controller
 {
+    public static function googleOAuthConfigured(): bool
+    {
+        return filled(config('services.google.client_id'))
+            && filled(config('services.google.client_secret'))
+            && filled(config('services.google.redirect'));
+    }
+
     public function showLogin(): View
     {
-        return view('auth.login');
+        return view('auth.login', [
+            'googleEnabled' => self::googleOAuthConfigured(),
+        ]);
     }
 
     public function login(Request $request): RedirectResponse
@@ -39,11 +52,7 @@ class AuthController extends Controller
 
     public function redirectToGoogle(): RedirectResponse
     {
-        if (
-            ! filled(config('services.google.client_id'))
-            || ! filled(config('services.google.client_secret'))
-            || ! filled(config('services.google.redirect'))
-        ) {
+        if (! self::googleOAuthConfigured()) {
             return redirect()->route('login')->withErrors([
                 'google' => 'Google sign-in is not configured. Add the Google OAuth credentials to your .env file.',
             ]);
@@ -78,32 +87,11 @@ class AuthController extends Controller
         }
 
         $email = strtolower($email);
-        $user = User::query()->where('google_id', $googleId)->first()
-            ?? User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
-
-        if ($user && $user->google_id !== null && $user->google_id !== $googleId) {
+        $user = $this->resolveExternalUser('google_id', $googleId, $email, (string) $googleUser->getName());
+        if ($user === null) {
             return redirect()->route('login')->withErrors([
                 'google' => 'This email is already linked to a different Google account.',
             ]);
-        }
-
-        if (! $user) {
-            $name = trim((string) $googleUser->getName());
-
-            $user = new User([
-                'name' => $name !== '' ? $name : Str::before($email, '@'),
-                'email' => $email,
-                'google_id' => $googleId,
-                'password' => Str::random(40),
-            ]);
-            $user->forceFill(['role' => 'customer']);
-            $user->email_verified_at = Carbon::now();
-            $user->save();
-        } elseif ($user->google_id === null) {
-            $user->forceFill([
-                'google_id' => $googleId,
-                'email_verified_at' => $user->email_verified_at ?? now(),
-            ])->save();
         }
 
         Auth::login($user);
@@ -112,9 +100,83 @@ class AuthController extends Controller
         return redirect()->route($user->isAdmin() ? 'admin.dashboard' : 'dashboard');
     }
 
+    public function handleFirebaseSignIn(Request $request, FirebaseIdTokenVerifier $verifier): JsonResponse
+    {
+        if (! FirebaseIdTokenVerifier::isConfigured()) {
+            return response()->json([
+                'message' => 'Firebase sign-in is not configured. Add your Firebase settings to the .env file.',
+            ], 503);
+        }
+
+        $validated = $request->validate([
+            'id_token' => ['required', 'string'],
+        ]);
+
+        try {
+            $claims = $verifier->verify($validated['id_token']);
+        } catch (\Throwable $exception) {
+            return response()->json([
+                'message' => 'Google sign-in could not be verified. Please try again with a verified Google account.',
+            ], 422);
+        }
+
+        $user = $this->resolveExternalUser('firebase_uid', $claims['uid'], $claims['email'], $claims['name']);
+        if ($user === null) {
+            return response()->json([
+                'message' => 'This email is already linked to a different Google account.',
+            ], 422);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return response()->json([
+            'redirect' => route($user->isAdmin() ? 'admin.dashboard' : 'dashboard'),
+        ]);
+    }
+
+    private function resolveExternalUser(string $column, string $externalId, string $email, string $rawName): ?User
+    {
+        $user = User::query()->where($column, $externalId)->first()
+            ?? User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
+
+        if ($user && $user->{$column} !== null && $user->{$column} !== $externalId) {
+            return null;
+        }
+
+        if (! $user) {
+            $name = trim($rawName);
+
+            $user = new User([
+                'name' => $name !== '' ? $name : Str::before($email, '@'),
+                'email' => $email,
+                'password' => Str::random(40),
+            ]);
+            $user->forceFill([
+                'role' => 'customer',
+                $column => $externalId,
+                'email_verified_at' => Carbon::now(),
+            ]);
+            $user->save();
+
+            return $user;
+        }
+
+        if ($user->{$column} === null) {
+            $user->forceFill([
+                $column => $externalId,
+                'email_verified_at' => $user->email_verified_at ?? now(),
+            ])->save();
+        }
+
+        return $user;
+    }
+
     public function showRegister(): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'googleEnabled' => self::googleOAuthConfigured(),
+        ]);
     }
 
     public function register(Request $request): RedirectResponse
@@ -141,5 +203,62 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
+    }
+
+    public function showForgotPassword(): View
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendResetLink(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        Password::sendResetLink($validated);
+
+        $hint = config('mail.default') === 'log'
+            ? ' If your email is registered, the reset link was written to storage/logs/laravel.log (local mail mode).'
+            : ' If your email is registered, a password reset link has been sent.';
+
+        return back()->with('status', trim($hint));
+    }
+
+    public function showResetPassword(Request $request, string $token): View
+    {
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email', ''),
+        ]);
+    }
+
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $status = Password::reset(
+            $validated,
+            static function (User $user, string $password): void {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()
+                ->route('login')
+                ->with('status', __($status));
+        }
+
+        return back()
+            ->withInput($request->only('email'))
+            ->withErrors(['email' => __($status)]);
     }
 }

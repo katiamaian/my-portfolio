@@ -202,4 +202,46 @@ class BookingController extends Controller
             'heading' => $heading,
         ]);
     }
+
+    public function checkOut(Request $request, int $booking): RedirectResponse
+    {
+        abort_if($request->user()->isAdmin(), 404);
+
+        DB::transaction(function () use ($request, $booking): void {
+            $record = DB::table('bookings')
+                ->where('id', $booking)
+                ->where('user_id', $request->user()->id)
+                ->lockForUpdate()
+                ->first();
+
+            abort_if($record === null, 404);
+
+            if ($record->status === 'checked_out') {
+                throw ValidationException::withMessages([
+                    'checkout' => 'You have already checked out of this booking.',
+                ]);
+            }
+
+            if ($record->status !== 'approved') {
+                throw ValidationException::withMessages([
+                    'checkout' => 'Only approved bookings can be checked out.',
+                ]);
+            }
+
+            if ($record->cancellation_status === 'pending') {
+                throw ValidationException::withMessages([
+                    'checkout' => 'Please wait until your pending cancellation/refund request is reviewed.',
+                ]);
+            }
+
+            $now = now();
+            DB::table('bookings')->where('id', $record->id)->update([
+                'status' => 'checked_out',
+                'checked_out_at' => $now,
+                'updated_at' => $now,
+            ]);
+        });
+
+        return back()->with('status', "You have checked out of your booking. Thank you for staying at Mitchell's Park!");
+    }
 }

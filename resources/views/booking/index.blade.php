@@ -14,6 +14,9 @@
     @if (session('status'))
         <p class="booking-history-notice is-success" role="status">{{ session('status') }}</p>
     @endif
+    @if ($errors->has('checkout'))
+        <p class="booking-history-notice is-error" role="alert">{{ $errors->first('checkout') }}</p>
+    @endif
 
     @forelse ($bookings as $booking)
         @php
@@ -30,7 +33,7 @@
                     <span class="booking-history-kind">{{ $categoryLabel }} request #{{ $booking->id }}</span>
                     <h2>{{ $booking->item_name }}</h2>
                 </div>
-                <span class="booking-history-status is-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span>
+                <span class="booking-history-status is-{{ $booking->status }}">{{ ucfirst(str_replace('_', ' ', $booking->status)) }}</span>
             </div>
 
             @if ($category === 'events')
@@ -60,8 +63,20 @@
                     <span>{{ $hasSubmittedPaymentProof ? 'Payment proof' : 'Paid so far' }}</span>
                     <strong>{{ $hasSubmittedPaymentProof ? 'Awaiting review' : '₱'.number_format((float) $booking->amount_paid, 2) }}</strong>
                 </div>
-                <a class="booking-history-browse" href="{{ route('inventory.show', ['category' => $category, 'item' => $itemId]) }}">View item details</a>
+                <div class="booking-history-actions">
+                    @if ($booking->status === 'approved' && $booking->cancellation_status !== 'pending')
+                        <form method="POST" action="{{ route('bookings.check-out', ['booking' => $booking->id]) }}" data-checkout-form data-checkout-item="{{ $booking->item_name ?? 'this booking' }}">
+                            @csrf
+                            <button class="booking-checkout-btn" type="submit">Check Out</button>
+                        </form>
+                    @endif
+                    <a class="booking-history-browse" href="{{ route('inventory.show', ['category' => $category, 'item' => $itemId]) }}">View item details</a>
+                </div>
             </div>
+
+            @if ($booking->status === 'checked_out' && $booking->checked_out_at)
+                <p class="booking-history-notice is-success">Checked out on {{ \Illuminate\Support\Carbon::parse($booking->checked_out_at)->format('M j, Y g:i A') }}.</p>
+            @endif
 
             @if ($booking->status === 'pending' && $hasSubmittedPaymentProof)
                 <p class="booking-history-notice">Your payment screenshot and reference are awaiting resort staff verification.</p>

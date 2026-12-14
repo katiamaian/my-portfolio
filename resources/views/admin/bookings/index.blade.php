@@ -27,12 +27,18 @@
     <nav class="admin-booking-filters" aria-label="Filter booking requests">
         @foreach (['all' => 'All', 'rooms' => 'Rooms', 'cottages' => 'Cottages', 'events' => 'Event halls'] as $key => $label)
             <a href="{{ $key === 'all' ? route('admin.bookings.index') : route('admin.bookings.index', ['category' => $key]) }}"
-                class="{{ ($category ?? 'all') === $key ? 'active' : '' }}"
-                @if (($category ?? 'all') === $key) aria-current="page" @endif>
+                class="{{ ($status ?? null) === null && ($category ?? 'all') === $key ? 'active' : '' }}"
+                @if (($status ?? null) === null && ($category ?? 'all') === $key) aria-current="page" @endif>
                 <span>{{ $label }}</span>
                 <small>{{ $counts[$key] }}</small>
             </a>
         @endforeach
+        <a href="{{ route('admin.bookings.index', ['status' => 'checked_out']) }}"
+            class="{{ ($status ?? null) === 'checked_out' ? 'active' : '' }}"
+            @if (($status ?? null) === 'checked_out') aria-current="page" @endif>
+            <span>Checked out</span>
+            <small>{{ $counts['checked_out'] }}</small>
+        </a>
     </nav>
 
     @forelse ($bookings as $booking)
@@ -60,7 +66,7 @@
                         <p class="admin-booking-review-warning">Cancellation/refund request awaiting review</p>
                     @endif
                 </div>
-                <span class="admin-booking-status is-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span>
+                <span class="admin-booking-status is-{{ $booking->status }}">{{ ucfirst(str_replace('_', ' ', $booking->status)) }}</span>
             </header>
 
             @if ($booking->category_key === 'events')
@@ -114,6 +120,8 @@
                             <button class="admin-booking-reject" type="submit">Reject</button>
                         </form>
                     </div>
+                @elseif ($booking->status === 'checked_out' && $booking->checked_out_at)
+                    <span class="admin-booking-reviewed">Checked out {{ \Illuminate\Support\Carbon::parse($booking->checked_out_at)->format('M j, Y g:i A') }}</span>
                 @else
                     <span class="admin-booking-reviewed">This request has been reviewed</span>
                 @endif

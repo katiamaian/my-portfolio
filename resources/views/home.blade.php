@@ -9,8 +9,8 @@
             document.documentElement.dataset.theme = 'dark';
         }
     </script>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/app-pages.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css').'?v='.filemtime(public_path('css/style.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/app-pages.css').'?v='.filemtime(public_path('css/app-pages.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/landing.css').'?v='.filemtime(public_path('css/landing.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/theme-mode.css').'?v='.filemtime(public_path('css/theme-mode.css')) }}">
 </head>
@@ -29,11 +29,11 @@
     </a>
 
     <nav>
-        <a class="nav-home active" href="{{ route('home') }}">Home</a>
+        <a class="nav-home is-active" href="{{ route('home') }}" data-nav-section="home">Home</a>
         <a href="{{ route('rooms') }}">Rooms</a>
         <a href="{{ route('cottages') }}">Cottages</a>
         <a href="{{ route('events') }}">Events</a>
-        <a href="#about">About</a>
+        <a href="#about" data-nav-section="about">About</a>
         @guest
             <span class="nav-divider" aria-hidden="true"></span>
             <a class="login-link" href="{{ route('login') }}">
@@ -54,8 +54,31 @@
             Book Now
         </a>
         <button class="theme-toggle public-theme-toggle landing-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"></button>
+        <button class="landing-menu-toggle" type="button" data-landing-menu-toggle aria-expanded="false" aria-controls="landing-mobile-menu" aria-label="Toggle navigation menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
     </nav>
 </header>
+
+<nav class="landing-mobile-menu" id="landing-mobile-menu" aria-label="Mobile navigation" hidden>
+    <a href="{{ route('home') }}" class="is-active" data-nav-section="home">Home</a>
+    <a href="{{ route('rooms') }}">Rooms</a>
+    <a href="{{ route('cottages') }}">Cottages</a>
+    <a href="{{ route('events') }}">Events</a>
+    <a href="#about" data-nav-section="about">About</a>
+    @guest
+        <a href="{{ route('login') }}">Login</a>
+        <a href="{{ route('register') }}">Create Account</a>
+    @else
+        <a href="{{ route('dashboard') }}">Dashboard</a>
+        <a href="{{ route('bookings.index') }}">My bookings</a>
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button class="landing-mobile-logout" type="submit">Log out</button>
+        </form>
+    @endguest
+    <a class="landing-mobile-book" href="{{ route('booking.start') }}">Book Now</a>
+</nav>
 
 <main>
     <section class="hero" id="hero-slider">
@@ -64,6 +87,14 @@
             <p class="small-title">Welcome to</p>
             <h1>MITCHELL'S <span>PARK</span></h1>
             <p class="hero-tagline">Relax, enjoy and create unforgettable memories.</p>
+            @if ($promoVideo)
+                <button class="hero-watch-video" type="button" data-watch-video aria-haspopup="dialog" aria-controls="hero-video-modal">
+                    <span class="hero-watch-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>
+                    </span>
+                    <span class="hero-watch-label">Watch Video</span>
+                </button>
+            @endif
         </div>
         <button class="hero-arrow hero-arrow-right" type="button" aria-label="Next slide">›</button>
         <div class="hero-dots" aria-label="Choose hero photo">
@@ -149,6 +180,58 @@
     </section>
 </main>
 
+<footer class="landing-footer">
+    <div class="landing-footer-inner">
+        <div>
+            <strong class="landing-footer-brand">MITCHELL'S <span>PARK</span></strong>
+            <p>Resort &amp; Staycation &middot; Relax, enjoy, and create unforgettable memories.</p>
+        </div>
+        <nav class="landing-footer-links" aria-label="Footer links">
+            <a href="{{ route('rooms') }}">Rooms</a>
+            <a href="{{ route('cottages') }}">Cottages</a>
+            <a href="{{ route('events') }}">Events</a>
+            <a href="{{ route('booking.start') }}">Book Now</a>
+            <a href="{{ route('login') }}">Login</a>
+        </nav>
+    </div>
+    <p class="landing-footer-copy">&copy; {{ now()->year }} Mitchell's Park Resort. All rights reserved.</p>
+</footer>
+
+@if ($promoVideo)
+    <div class="hero-video-modal" id="hero-video-modal" role="dialog" aria-modal="true" aria-labelledby="hero-video-title" hidden>
+        <div class="hero-video-backdrop" data-close-video></div>
+        <div class="hero-video-dialog">
+            <header class="hero-video-dialog-header">
+                <h2 id="hero-video-title">{{ $promoVideo->title }}</h2>
+                <button class="hero-video-close" type="button" data-close-video aria-label="Close video">&times;</button>
+            </header>
+            <div class="hero-video-stage">
+                @if ($promoVideo->kind === 'embed')
+                    <iframe
+                        id="hero-video-iframe"
+                        data-video-src="{{ $promoVideo->src }}"
+                        title="{{ $promoVideo->title }}"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="autoplay; encrypted-media; picture-in-picture"
+                        allowfullscreen
+                    ></iframe>
+                @else
+                    <video id="hero-video-player" controls playsinline preload="metadata">
+                        <source src="{{ $promoVideo->src }}">
+                        Your browser does not support video playback.
+                    </video>
+                @endif
+            </div>
+            @if ($promoVideo->kind === 'embed' && $promoVideo->raw_url)
+                <footer class="hero-video-dialog-footer">
+                    <span>Video not playing in the embed?</span>
+                    <a href="{{ $promoVideo->raw_url }}" target="_blank" rel="noopener noreferrer">Open original video &rarr;</a>
+                </footer>
+            @endif
+        </div>
+    </div>
+@endif
+
 <script
     src="{{ asset('js/theme-toggle.js') }}"
     defer
@@ -176,6 +259,7 @@
         const nextButton = slider.querySelector('.hero-arrow-right');
         const dots = Array.from(slider.querySelectorAll('.hero-dots button'));
         let currentPhoto = 0;
+        let autoSlideTimer = null;
 
         function showPhoto(index) {
             currentPhoto = (index + photos.length) % photos.length;
@@ -189,19 +273,46 @@
             });
         }
 
+        function stopAutoSlide() {
+            if (autoSlideTimer !== null) {
+                clearInterval(autoSlideTimer);
+                autoSlideTimer = null;
+            }
+        }
+
+        function startAutoSlide() {
+            if (photos.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+            stopAutoSlide();
+            autoSlideTimer = setInterval(function () {
+                const modal = document.getElementById('hero-video-modal');
+                if (document.hidden || (modal && !modal.hidden)) {
+                    return;
+                }
+                showPhoto(currentPhoto + 1);
+            }, 5000);
+        }
+
         previousButton.addEventListener('click', function () {
             showPhoto(currentPhoto - 1);
+            startAutoSlide();
         });
 
         nextButton.addEventListener('click', function () {
             showPhoto(currentPhoto + 1);
+            startAutoSlide();
         });
 
         dots.forEach(function (dot, index) {
             dot.addEventListener('click', function () {
                 showPhoto(index);
+                startAutoSlide();
             });
         });
+
+        slider.addEventListener('mouseenter', stopAutoSlide);
+        slider.addEventListener('mouseleave', startAutoSlide);
 
         photos.forEach(function (photo) {
             const preload = new Image();
@@ -209,6 +320,92 @@
         });
 
         showPhoto(0);
+        startAutoSlide();
+
+        const sectionLinks = Array.from(document.querySelectorAll('[data-nav-section]'));
+        const aboutSection = document.getElementById('about');
+
+        function setActiveSection(name) {
+            sectionLinks.forEach(function (link) {
+                link.classList.toggle('is-active', link.dataset.navSection === name);
+            });
+        }
+
+        function syncActiveSectionFromScroll() {
+            if (!aboutSection) {
+                return;
+            }
+            const rect = aboutSection.getBoundingClientRect();
+            setActiveSection(rect.top <= 160 ? 'about' : 'home');
+        }
+
+        sectionLinks.forEach(function (link) {
+            link.addEventListener('click', function () {
+                if (link.dataset.navSection) {
+                    setActiveSection(link.dataset.navSection);
+                }
+            });
+        });
+
+        window.addEventListener('scroll', syncActiveSectionFromScroll, { passive: true });
+        if (window.location.hash === '#about') {
+            setActiveSection('about');
+        }
+
+        const menuToggle = document.querySelector('[data-landing-menu-toggle]');
+        const mobileMenu = document.getElementById('landing-mobile-menu');
+        if (menuToggle && mobileMenu) {
+            menuToggle.addEventListener('click', function () {
+                const opening = mobileMenu.hidden;
+                mobileMenu.hidden = !opening;
+                menuToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+            });
+            mobileMenu.querySelectorAll('a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    mobileMenu.hidden = true;
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                });
+            });
+        }
+
+        const watchBtn = document.querySelector('[data-watch-video]');
+        const videoModal = document.getElementById('hero-video-modal');
+        if (watchBtn && videoModal) {
+            const videoEl = document.getElementById('hero-video-player');
+            const iframeEl = document.getElementById('hero-video-iframe');
+
+            function openVideoModal() {
+                videoModal.hidden = false;
+                document.body.style.overflow = 'hidden';
+                if (iframeEl && iframeEl.dataset.videoSrc) {
+                    iframeEl.src = iframeEl.dataset.videoSrc;
+                }
+                if (videoEl) {
+                    videoEl.play().catch(function () {});
+                }
+            }
+
+            function closeVideoModal() {
+                videoModal.hidden = true;
+                document.body.style.overflow = '';
+                if (videoEl) {
+                    videoEl.pause();
+                }
+                if (iframeEl) {
+                    iframeEl.removeAttribute('src');
+                }
+            }
+
+            watchBtn.addEventListener('click', openVideoModal);
+            videoModal.querySelectorAll('[data-close-video]').forEach(function (el) {
+                el.addEventListener('click', closeVideoModal);
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && !videoModal.hidden) {
+                    closeVideoModal();
+                }
+            });
+        }
     });
 </script>
 </body>

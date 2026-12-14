@@ -23,8 +23,13 @@ class AdminBookingController extends Controller
     public function index(Request $request): View
     {
         $category = $request->query('category');
+        $status = $request->query('status');
         abort_if(
             $category !== null && (! \is_string($category) || ! \array_key_exists($category, self::CATEGORY_COLUMNS)),
+            404
+        );
+        abort_if(
+            $status !== null && $status !== 'checked_out',
             404
         );
 
@@ -33,6 +38,7 @@ class AdminBookingController extends Controller
             'rooms' => DB::table('bookings')->whereNotNull('room_id')->count(),
             'cottages' => DB::table('bookings')->whereNotNull('cottage_id')->count(),
             'events' => DB::table('bookings')->whereNotNull('event_hall_id')->count(),
+            'checked_out' => DB::table('bookings')->where('status', 'checked_out')->count(),
         ];
 
         $query = DB::table('bookings')
@@ -44,14 +50,18 @@ class AdminBookingController extends Controller
         if ($category !== null) {
             $query->whereNotNull('bookings.'.self::CATEGORY_COLUMNS[$category]);
         }
+        if ($status !== null) {
+            $query->where('bookings.status', $status);
+        }
 
         $bookings = $query->select(
             'bookings.*',
             'users.name as customer_name',
+            'users.email as customer_email',
             DB::raw('COALESCE(rooms.room_name, cottages.cottage_name, event_halls.hall_name) AS item_name')
         )
             ->selectSub(BookingPaymentSummary::paidAmountSubquery(), 'amount_paid')
-            ->orderByDesc('bookings.created_at')
+            ->orderByDesc($status === 'checked_out' ? 'bookings.checked_out_at' : 'bookings.created_at')
             ->get()
             ->map(static function (object $booking): object {
                 $booking->category_key = $booking->room_id
@@ -67,6 +77,7 @@ class AdminBookingController extends Controller
         return view('admin.bookings.index', [
             'bookings' => $bookings,
             'category' => $category,
+            'status' => $status,
             'counts' => $counts,
             'pendingCount' => DB::table('bookings')->where('status', 'pending')->count(),
         ]);

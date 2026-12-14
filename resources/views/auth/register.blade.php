@@ -41,6 +41,8 @@
         <button class="submit-btn" type="submit">Create Account</button>
     </form>
 
+    @include('auth.partials.google-button')
+
     <p class="auth-switch">Already have an account? <a href="{{ route('login') }}">Login</a></p>
 </main>
 @endsection

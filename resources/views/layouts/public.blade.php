@@ -35,11 +35,12 @@
 <header class="navbar">
     <a class="logo" href="{{ route('home') }}">MITCHELL'S <span>PARK</span></a>
     <nav>
-        <a href="{{ route('rooms') }}">Rooms</a>
-        <a href="{{ route('cottages') }}">Cottages</a>
-        <a href="{{ route('events') }}">Events</a>
+        <a href="{{ route('home') }}">Home</a>
+        <a href="{{ route('rooms') }}" class="{{ request()->routeIs('rooms') || request()->route('category') === 'rooms' ? 'is-active' : '' }}">Rooms</a>
+        <a href="{{ route('cottages') }}" class="{{ request()->routeIs('cottages') || request()->route('category') === 'cottages' ? 'is-active' : '' }}">Cottages</a>
+        <a href="{{ route('events') }}" class="{{ request()->routeIs('events') || request()->route('category') === 'events' ? 'is-active' : '' }}">Events</a>
         @guest
-            <a href="{{ route('login') }}">Login</a>
+            <a href="{{ route('login') }}" class="{{ request()->routeIs('login') ? 'is-active' : '' }}">Login</a>
         @else
             <a href="{{ route('dashboard') }}">Dashboard</a>
             <a href="{{ route('bookings.index') }}">My bookings</a>
@@ -57,6 +58,7 @@
 @yield('content')
 
 @if ($customerLayout)
+    @include('layouts.checkout-confirm-modal')
     @include('layouts.customer-chat-widget')
     <script src="{{ asset('js/customer-chat.js') }}" defer></script>
 @endif

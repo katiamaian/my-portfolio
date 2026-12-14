@@ -89,14 +89,61 @@
 </header>
 
 <aside class="customer-sidebar">
-    <nav aria-label="Customer navigation">
-        <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>Dashboard</a>
-        <a href="{{ route('rooms') }}" class="{{ request()->routeIs('rooms') || $routeCategory === 'rooms' ? 'active' : '' }}" @if (request()->routeIs('rooms') || $routeCategory === 'rooms') aria-current="page" @endif>Rooms</a>
-        <a href="{{ route('cottages') }}" class="{{ request()->routeIs('cottages') || $routeCategory === 'cottages' ? 'active' : '' }}" @if (request()->routeIs('cottages') || $routeCategory === 'cottages') aria-current="page" @endif>Cottages</a>
-        <a href="{{ route('events') }}" class="{{ request()->routeIs('events') || $routeCategory === 'events' ? 'active' : '' }}" @if (request()->routeIs('events') || $routeCategory === 'events') aria-current="page" @endif>Events</a>
-        <a href="{{ route('bookings.index', ['category' => 'rooms']) }}" class="{{ request()->routeIs('bookings.index') && $historyCategory === 'rooms' ? 'active' : '' }}" @if (request()->routeIs('bookings.index') && $historyCategory === 'rooms') aria-current="page" @endif>My Room Bookings</a>
-        <a href="{{ route('bookings.index', ['category' => 'cottages']) }}" class="{{ request()->routeIs('bookings.index') && $historyCategory === 'cottages' ? 'active' : '' }}" @if (request()->routeIs('bookings.index') && $historyCategory === 'cottages') aria-current="page" @endif>My Cottage Bookings</a>
-        <a href="{{ route('bookings.index', ['category' => 'events']) }}" class="{{ request()->routeIs('bookings.index') && $historyCategory === 'events' ? 'active' : '' }}" @if (request()->routeIs('bookings.index') && $historyCategory === 'events') aria-current="page" @endif>My Event Bookings</a>
-        <a href="{{ route('bookings.index') }}" class="{{ request()->routeIs('bookings.index') && !$historyCategory ? 'active' : '' }}" @if (request()->routeIs('bookings.index') && !$historyCategory) aria-current="page" @endif>All Bookings</a>
+    <nav class="sidebar-nav" aria-label="Customer navigation">
+        <span class="sidebar-section-label">Overview</span>
+        <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Dashboard</span>
+        </a>
+        <a href="{{ route('booking.start') }}" class="{{ request()->routeIs('booking.start', 'booking.create') ? 'active' : '' }}" @if (request()->routeIs('booking.start', 'booking.create')) aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M12 14v4M10 16h4"/></svg>
+            <span>Start a Booking</span>
+        </a>
+        <a href="{{ route('messages.index') }}" class="{{ request()->routeIs('messages.*') ? 'active' : '' }}" @if (request()->routeIs('messages.*')) aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5h-6l-4.5 4v-4h-.5A2.5 2.5 0 0 1 4 13.5z"/></svg>
+            <span>Messages</span>
+            @if ($customerUnreadCount > 0)
+                <small class="sidebar-badge">{{ $customerUnreadCount }}</small>
+            @endif
+        </a>
+
+        <span class="sidebar-section-label">Explore Resort</span>
+        <a href="{{ route('rooms') }}" class="{{ request()->routeIs('rooms') || $routeCategory === 'rooms' ? 'active' : '' }}" @if (request()->routeIs('rooms') || $routeCategory === 'rooms') aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18v7H3zM5 12V7h14v5M7 19v2M17 19v2"/></svg>
+            <span>Rooms</span>
+        </a>
+        <a href="{{ route('cottages') }}" class="{{ request()->routeIs('cottages') || $routeCategory === 'cottages' ? 'active' : '' }}" @if (request()->routeIs('cottages') || $routeCategory === 'cottages') aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v9h14v-9M10 19v-5h4v5"/></svg>
+            <span>Cottages</span>
+        </a>
+        <a href="{{ route('events') }}" class="{{ request()->routeIs('events') || $routeCategory === 'events' ? 'active' : '' }}" @if (request()->routeIs('events') || $routeCategory === 'events') aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 4.5 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 8.2l5-.7z"/></svg>
+            <span>Events</span>
+        </a>
+
+        <span class="sidebar-section-label">My Bookings</span>
+        <a href="{{ route('bookings.index') }}" class="{{ request()->routeIs('bookings.index') && !$historyCategory ? 'active' : '' }}" @if (request()->routeIs('bookings.index') && !$historyCategory) aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <span>All Bookings</span>
+        </a>
+        <a href="{{ route('bookings.index', ['category' => 'rooms']) }}" class="{{ request()->routeIs('bookings.index') && $historyCategory === 'rooms' ? 'active' : '' }}" @if (request()->routeIs('bookings.index') && $historyCategory === 'rooms') aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v8H4zM6 11V7h12v4"/></svg>
+            <span>Room Bookings</span>
+        </a>
+        <a href="{{ route('bookings.index', ['category' => 'cottages']) }}" class="{{ request()->routeIs('bookings.index') && $historyCategory === 'cottages' ? 'active' : '' }}" @if (request()->routeIs('bookings.index') && $historyCategory === 'cottages') aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 12 5l8 7M6 11v8h12v-8"/></svg>
+            <span>Cottage Bookings</span>
+        </a>
+        <a href="{{ route('bookings.index', ['category' => 'events']) }}" class="{{ request()->routeIs('bookings.index') && $historyCategory === 'events' ? 'active' : '' }}" @if (request()->routeIs('bookings.index') && $historyCategory === 'events') aria-current="page" @endif>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Event Bookings</span>
+        </a>
     </nav>
+
+    <div class="sidebar-footer-card">
+        <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.2-3.8 4-6 8-6s6.8 2.2 8 6"/></svg>
+            <span>Profile Settings</span>
+        </a>
+    </div>
 </aside>

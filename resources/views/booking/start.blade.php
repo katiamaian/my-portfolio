@@ -10,7 +10,7 @@
         <p>Choose a category, review its details, and send a booking request.</p>
     </header>
 
-    <section class="account-dashboard-grid" aria-label="Book a resort stay or event">
+    <section class="account-dashboard-grid is-three" aria-label="Book a resort stay or event">
         @foreach ($categories as $slug => $definition)
             <a class="account-dashboard-card" href="{{ route($slug) }}">
                 <span class="account-dashboard-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
@@ -22,9 +22,9 @@
     </section>
 
     <section class="account-dashboard-note">
-        <span class="account-dashboard-number">BOOKING REQUESTS</span>
+        <span class="account-dashboard-number">HOW IT WORKS</span>
         <h2>What happens next?</h2>
-        <p>Requests are saved as pending. Staff approval and online payment are not handled in this version, so contact the resort to confirm your request.</p>
+        <p>Select your dates, upload your payment screenshot and reference number, and submit your request. Resort staff will verify your payment and confirm your reservation—track updates in My Bookings or message us anytime.</p>
     </section>
 </main>
 @endsection

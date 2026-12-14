@@ -3,16 +3,21 @@
 use App\Http\Controllers\AdminBookingController;
 use App\Http\Controllers\AdminChatController;
 use App\Http\Controllers\AdminCustomerController;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminInventoryController;
 use App\Http\Controllers\AdminRefundController;
+use App\Http\Controllers\AdminSalesController;
+use App\Http\Controllers\AdminVideoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CustomerChatController;
+use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CustomerProfileController;
 use App\Http\Controllers\CustomerRefundController;
 use App\Http\Controllers\GuestCatalogController;
 use App\Http\Middleware\AddAdminSecurityHeaders;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Support\SiteVideo;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 
@@ -52,6 +57,7 @@ Route::get('/', function () {
 
         return view('home', [
             'featuredItems' => $rooms->concat($cottages)->take(4),
+            'promoVideo' => SiteVideo::current(),
         ]);
     }
 
@@ -63,11 +69,9 @@ Route::get('/cottages', [GuestCatalogController::class, 'cottages'])->name('cott
 Route::get('/events', [GuestCatalogController::class, 'events'])->name('events');
 Route::get('/book', [BookingController::class, 'start'])->name('booking.start');
 Route::get('/bookings', [BookingController::class, 'index'])->middleware('auth')->name('bookings.index');
-Route::get('/dashboard', function () {
-    return auth()->user()->isAdmin()
-        ? redirect()->route('admin.dashboard')
-        : view('dashboard');
-})->middleware('auth')->name('dashboard');
+Route::get('/dashboard', [CustomerDashboardController::class, 'index'])
+    ->middleware('auth')
+    ->name('dashboard');
 Route::get('/profile', [CustomerProfileController::class, 'edit'])
     ->middleware('auth')
     ->name('profile.edit');
@@ -78,7 +82,7 @@ Route::middleware([AddAdminSecurityHeaders::class, 'auth', EnsureUserIsAdmin::cl
     ->prefix('/admin')
     ->name('admin.')
     ->group(function () {
-        Route::view('/dashboard', 'admin.dashboard')->name('dashboard');
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
         Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])
             ->whereNumber('booking')
@@ -120,6 +124,12 @@ Route::middleware([AddAdminSecurityHeaders::class, 'auth', EnsureUserIsAdmin::cl
         Route::post('/messages/{customer}', [AdminChatController::class, 'store'])
             ->whereNumber('customer')
             ->name('messages.store');
+
+        Route::get('/sales', [AdminSalesController::class, 'index'])->name('sales.index');
+        Route::get('/sales/export', [AdminSalesController::class, 'exportCsv'])->name('sales.export');
+
+        Route::get('/video', [AdminVideoController::class, 'edit'])->name('video.edit');
+        Route::put('/video', [AdminVideoController::class, 'update'])->name('video.update');
     });
 Route::get('/messages', [CustomerChatController::class, 'index'])
     ->middleware('auth')
@@ -134,6 +144,10 @@ Route::post('/bookings/{booking}/refund-request', [CustomerRefundController::cla
     ->middleware('auth')
     ->whereNumber('booking')
     ->name('bookings.refund-request');
+Route::post('/bookings/{booking}/check-out', [BookingController::class, 'checkOut'])
+    ->middleware('auth')
+    ->whereNumber('booking')
+    ->name('bookings.check-out');
 Route::get('/{category}/{item}', [GuestCatalogController::class, 'show'])
     ->whereIn('category', ['rooms', 'cottages', 'events'])
     ->whereNumber('item')
@@ -151,10 +165,25 @@ Route::post('/book/{category}/{item}', [BookingController::class, 'store'])
 
 Route::get('/auth/google/redirect', [AuthController::class, 'redirectToGoogle'])->name('google.redirect');
 Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
+Route::post('/auth/firebase', [AuthController::class, 'handleFirebaseSignIn'])
+    ->middleware('throttle:login')
+    ->name('firebase.auth');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:login')
     ->name('login.store');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])
+    ->middleware('guest')
+    ->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])
+    ->middleware(['guest', 'throttle:5,1'])
+    ->name('password.email');
+Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])
+    ->middleware('guest')
+    ->name('password.reset');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+    ->middleware('guest')
+    ->name('password.update');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
