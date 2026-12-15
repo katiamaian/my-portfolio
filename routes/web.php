@@ -83,6 +83,7 @@ Route::middleware([AddAdminSecurityHeaders::class, 'auth', EnsureUserIsAdmin::cl
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard/analytics', [AdminDashboardController::class, 'analytics'])->name('dashboard.analytics');
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
         Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])
             ->whereNumber('booking')
@@ -108,6 +109,10 @@ Route::middleware([AddAdminSecurityHeaders::class, 'auth', EnsureUserIsAdmin::cl
             ->whereIn('category', ['rooms', 'cottages', 'events'])
             ->whereNumber('item')
             ->name('inventory.update');
+        Route::delete('/inventory/{category}/{item}', [AdminInventoryController::class, 'destroy'])
+            ->whereIn('category', ['rooms', 'cottages', 'events'])
+            ->whereNumber('item')
+            ->name('inventory.destroy');
 
         Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
         Route::get('/customers/{customer}', [AdminCustomerController::class, 'show'])
@@ -131,6 +136,9 @@ Route::middleware([AddAdminSecurityHeaders::class, 'auth', EnsureUserIsAdmin::cl
         Route::get('/video', [AdminVideoController::class, 'edit'])->name('video.edit');
         Route::put('/video', [AdminVideoController::class, 'update'])->name('video.update');
     });
+Route::post('/chatbot/ask', [CustomerChatController::class, 'askGuest'])
+    ->middleware('throttle:30,1')
+    ->name('chatbot.ask');
 Route::get('/messages', [CustomerChatController::class, 'index'])
     ->middleware('auth')
     ->name('messages.index');

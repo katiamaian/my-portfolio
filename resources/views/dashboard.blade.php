@@ -13,9 +13,9 @@
 
     <section class="customer-welcome-banner">
         <div>
-            <span class="guest-catalog-eyebrow">GUEST DASHBOARD</span>
+            <span class="guest-catalog-eyebrow">ACCOUNT</span>
             <h1>Welcome back, {{ explode(' ', trim($user->name))[0] }}</h1>
-            <p>Browse available rooms, cottages, and event halls, check your booking status, or message our resort team anytime.</p>
+            <p>Check your reservations, message the front desk, or book another stay.</p>
         </div>
         <div class="customer-welcome-actions">
             <a class="btn customer-cta-primary" href="{{ route('booking.start') }}">Start a Booking</a>
@@ -44,33 +44,6 @@
             <span>Unread messages</span>
             <strong>{{ number_format($stats['unread_replies']) }}</strong>
             <small>Replies from Mitchell's Park</small>
-        </a>
-    </section>
-
-    <section class="account-dashboard-grid" aria-label="Explore Mitchell's Park">
-        <a class="account-dashboard-card" href="{{ route('rooms') }}">
-            <span class="account-dashboard-number">01 &middot; STAYS</span>
-            <h2>Rooms</h2>
-            <p>Comfortable rooms for couples, families, and weekend getaways.</p>
-            <span class="account-dashboard-link">Explore rooms <span aria-hidden="true">&rarr;</span></span>
-        </a>
-        <a class="account-dashboard-card" href="{{ route('cottages') }}">
-            <span class="account-dashboard-number">02 &middot; RELAX</span>
-            <h2>Cottages</h2>
-            <p>Private cottages tucked into a peaceful corner of the resort.</p>
-            <span class="account-dashboard-link">Explore cottages <span aria-hidden="true">&rarr;</span></span>
-        </a>
-        <a class="account-dashboard-card" href="{{ route('events') }}">
-            <span class="account-dashboard-number">03 &middot; CELEBRATE</span>
-            <h2>Event Halls</h2>
-            <p>Spacious venues for birthdays, reunions, weddings, and team events.</p>
-            <span class="account-dashboard-link">Explore venues <span aria-hidden="true">&rarr;</span></span>
-        </a>
-        <a class="account-dashboard-card" href="{{ route('profile.edit') }}">
-            <span class="account-dashboard-number">04 &middot; ACCOUNT</span>
-            <h2>My Profile</h2>
-            <p>Update your contact details and profile photo for smoother check-ins.</p>
-            <span class="account-dashboard-link">Edit profile <span aria-hidden="true">&rarr;</span></span>
         </a>
     </section>
 

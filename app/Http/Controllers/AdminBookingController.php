@@ -20,25 +20,86 @@ class AdminBookingController extends Controller
         'events' => 'event_hall_id',
     ];
 
+    private const STATUS_ALIASES = [
+        'pending' => 'pending',
+        'confirmed' => 'confirmed',
+        'approved' => 'confirmed',
+        'checked_out' => 'checked_out',
+        'cancelled' => 'cancelled',
+        'rejected' => 'cancelled',
+    ];
+
     public function index(Request $request): View
     {
         $category = $request->query('category');
-        $status = $request->query('status');
+        $rawStatus = $request->query('status');
         abort_if(
             $category !== null && (! \is_string($category) || ! \array_key_exists($category, self::CATEGORY_COLUMNS)),
             404
         );
         abort_if(
-            $status !== null && $status !== 'checked_out',
+            $rawStatus !== null && (! \is_string($rawStatus) || ! \array_key_exists($rawStatus, self::STATUS_ALIASES)),
             404
         );
 
+        $status = $rawStatus !== null ? self::STATUS_ALIASES[$rawStatus] : null;
+
+        $groupedTotals = DB::table('bookings')
+            ->selectRaw("
+                CASE
+                    WHEN room_id IS NOT NULL THEN 'rooms'
+                    WHEN cottage_id IS NOT NULL THEN 'cottages'
+                    ELSE 'events'
+                END AS category_key,
+                status,
+                COUNT(*) AS aggregate
+            ")
+            ->groupBy('category_key', 'status')
+            ->get();
+
+        $categoryCounts = [];
+        foreach (array_keys(self::CATEGORY_COLUMNS) as $catKey) {
+            $categoryCounts[$catKey] = [
+                'all' => 0,
+                'pending' => 0,
+                'confirmed' => 0,
+                'checked_out' => 0,
+                'cancelled' => 0,
+            ];
+        }
+
+        $totalBookings = 0;
+        $totalCheckedOut = 0;
+        $totalPending = 0;
+
+        foreach ($groupedTotals as $row) {
+            $catKey = (string) $row->category_key;
+            $qty = (int) $row->aggregate;
+            $totalBookings += $qty;
+
+            if (isset($categoryCounts[$catKey])) {
+                $categoryCounts[$catKey]['all'] += $qty;
+            }
+
+            if ($row->status === 'pending') {
+                $totalPending += $qty;
+                $categoryCounts[$catKey]['pending'] += $qty;
+            } elseif ($row->status === 'approved') {
+                $categoryCounts[$catKey]['confirmed'] += $qty;
+            } elseif ($row->status === 'checked_out') {
+                $totalCheckedOut += $qty;
+                $categoryCounts[$catKey]['checked_out'] += $qty;
+            } elseif (\in_array($row->status, ['cancelled', 'rejected'], true)) {
+                $categoryCounts[$catKey]['cancelled'] += $qty;
+            }
+        }
+
         $counts = [
-            'all' => DB::table('bookings')->count(),
-            'rooms' => DB::table('bookings')->whereNotNull('room_id')->count(),
-            'cottages' => DB::table('bookings')->whereNotNull('cottage_id')->count(),
-            'events' => DB::table('bookings')->whereNotNull('event_hall_id')->count(),
-            'checked_out' => DB::table('bookings')->where('status', 'checked_out')->count(),
+            'all' => $totalBookings,
+            'rooms' => $categoryCounts['rooms']['all'],
+            'cottages' => $categoryCounts['cottages']['all'],
+            'events' => $categoryCounts['events']['all'],
+            'checked_out' => $totalCheckedOut,
         ];
 
         $query = DB::table('bookings')
@@ -50,14 +111,21 @@ class AdminBookingController extends Controller
         if ($category !== null) {
             $query->whereNotNull('bookings.'.self::CATEGORY_COLUMNS[$category]);
         }
-        if ($status !== null) {
-            $query->where('bookings.status', $status);
+        if ($status === 'pending') {
+            $query->where('bookings.status', 'pending');
+        } elseif ($status === 'confirmed') {
+            $query->where('bookings.status', 'approved');
+        } elseif ($status === 'checked_out') {
+            $query->where('bookings.status', 'checked_out');
+        } elseif ($status === 'cancelled') {
+            $query->whereIn('bookings.status', ['cancelled', 'rejected']);
         }
 
         $bookings = $query->select(
             'bookings.*',
             'users.name as customer_name',
             'users.email as customer_email',
+            'users.profile_photo_path as customer_photo',
             DB::raw('COALESCE(rooms.room_name, cottages.cottage_name, event_halls.hall_name) AS item_name')
         )
             ->selectSub(BookingPaymentSummary::paidAmountSubquery(), 'amount_paid')
@@ -79,7 +147,8 @@ class AdminBookingController extends Controller
             'category' => $category,
             'status' => $status,
             'counts' => $counts,
-            'pendingCount' => DB::table('bookings')->where('status', 'pending')->count(),
+            'categoryCounts' => $categoryCounts,
+            'pendingCount' => $totalPending,
         ]);
     }
 
@@ -170,12 +239,15 @@ class AdminBookingController extends Controller
         });
 
         $category = $request->query('category');
-        $redirect = redirect()->route(
-            'admin.bookings.index',
-            \is_string($category) && \array_key_exists($category, self::CATEGORY_COLUMNS)
-                ? ['category' => $category]
-                : []
-        );
+        $statusFilter = $request->query('status');
+        $redirectParams = [];
+        if (\is_string($category) && \array_key_exists($category, self::CATEGORY_COLUMNS)) {
+            $redirectParams['category'] = $category;
+        }
+        if (\is_string($statusFilter) && \array_key_exists($statusFilter, self::STATUS_ALIASES)) {
+            $redirectParams['status'] = $statusFilter;
+        }
+        $redirect = redirect()->route('admin.bookings.index', $redirectParams);
 
         if (! $updated) {
             throw ValidationException::withMessages([

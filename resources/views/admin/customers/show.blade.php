@@ -9,7 +9,10 @@
         <span class="admin-eyebrow">CUSTOMER PROFILE</span>
         <h1>{{ $customer->name }}</h1>
         <p>Customer #{{ $customer->id }}</p>
-        <a class="admin-secondary-link" href="{{ route('admin.customers.index') }}">Back to customers</a>
+        <div class="admin-chat-header-actions">
+            <a class="admin-primary-link" href="{{ route('admin.messages.show', ['customer' => $customer->id]) }}">Open chat</a>
+            <a class="admin-secondary-link" href="{{ route('admin.customers.index') }}">Back to customers</a>
+        </div>
     </header>
 
     <section class="admin-workflow-card" aria-label="Customer details">

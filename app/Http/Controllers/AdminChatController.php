@@ -18,11 +18,12 @@ class AdminChatController extends Controller
                 'chat_threads.customer_id',
                 'users.name as customer_name',
                 'users.email as customer_email',
+                'users.profile_photo_path as customer_photo',
                 DB::raw('COALESCE(MAX(chat_messages.created_at), chat_threads.updated_at) AS last_activity'),
                 DB::raw("COALESCE(SUM(CASE WHEN chat_messages.sender_role = 'customer' AND chat_messages.read_at IS NULL THEN 1 ELSE 0 END), 0) AS unread_count"),
                 DB::raw('(SELECT latest.message FROM chat_messages AS latest WHERE latest.customer_id = chat_threads.customer_id ORDER BY latest.id DESC LIMIT 1) AS last_message')
             )
-            ->groupBy('chat_threads.customer_id', 'chat_threads.updated_at', 'users.name', 'users.email')
+            ->groupBy('chat_threads.customer_id', 'chat_threads.updated_at', 'users.name', 'users.email', 'users.profile_photo_path')
             ->orderByDesc('last_activity')
             ->get();
 

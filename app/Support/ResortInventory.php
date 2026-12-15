@@ -57,4 +57,35 @@ final class ResortInventory
     {
         return self::CATEGORIES;
     }
+
+    /**
+     * Decode stored per-listing offers/inclusions into a clean list of labels.
+     *
+     * @return array<int, string>
+     */
+    public static function parseOffers(?string $raw): array
+    {
+        if (! \is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+
+        $decoded = json_decode($raw, true);
+        $items = \is_array($decoded) ? $decoded : preg_split('/\r\n|\r|\n/', $raw);
+        if (! \is_array($items)) {
+            return [];
+        }
+
+        $clean = [];
+        foreach ($items as $entry) {
+            if (! \is_string($entry)) {
+                continue;
+            }
+            $label = trim($entry);
+            if ($label !== '' && ! \in_array($label, $clean, true)) {
+                $clean[] = $label;
+            }
+        }
+
+        return $clean;
+    }
 }

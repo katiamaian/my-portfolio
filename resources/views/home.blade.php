@@ -29,7 +29,6 @@
     </a>
 
     <nav>
-        <a class="nav-home is-active" href="{{ route('home') }}" data-nav-section="home">Home</a>
         <a href="{{ route('rooms') }}">Rooms</a>
         <a href="{{ route('cottages') }}">Cottages</a>
         <a href="{{ route('events') }}">Events</a>
@@ -61,7 +60,6 @@
 </header>
 
 <nav class="landing-mobile-menu" id="landing-mobile-menu" aria-label="Mobile navigation" hidden>
-    <a href="{{ route('home') }}" class="is-active" data-nav-section="home">Home</a>
     <a href="{{ route('rooms') }}">Rooms</a>
     <a href="{{ route('cottages') }}">Cottages</a>
     <a href="{{ route('events') }}">Events</a>
@@ -86,7 +84,7 @@
         <div class="hero-content">
             <p class="small-title">Welcome to</p>
             <h1>MITCHELL'S <span>PARK</span></h1>
-            <p class="hero-tagline">Relax, enjoy and create unforgettable memories.</p>
+            <p class="hero-tagline">Rooms, cottages, and event spaces — ready to reserve online.</p>
             @if ($promoVideo)
                 <button class="hero-watch-video" type="button" data-watch-video aria-haspopup="dialog" aria-controls="hero-video-modal">
                     <span class="hero-watch-circle" aria-hidden="true">
@@ -130,8 +128,8 @@
         <div class="section-heading">
             <div>
                 <span class="heading-rule"></span>
-                <h2>Our <strong>Rooms &amp; Cottages</strong></h2>
-                <p>Choose the perfect place for your stay.</p>
+                <h2>Featured Rooms &amp; Cottages</h2>
+                <p>Available units ready for your upcoming visit.</p>
             </div>
             <a class="view-all" href="{{ route('rooms') }}">View All Rooms <span aria-hidden="true">→</span></a>
         </div>
@@ -232,6 +230,12 @@
     </div>
 @endif
 
+@include('layouts.customer-chat-widget')
+
+<script
+    src="{{ asset('js/customer-chat.js').'?v='.filemtime(public_path('js/customer-chat.js')) }}"
+    defer
+></script>
 <script
     src="{{ asset('js/theme-toggle.js') }}"
     defer

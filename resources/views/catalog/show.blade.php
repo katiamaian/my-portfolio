@@ -42,14 +42,27 @@
         </aside>
 
         <section class="booking-form-card inventory-detail-information">
-            <span class="booking-eyebrow">YOUR RESORT EXPERIENCE</span>
+            <span class="booking-eyebrow">LISTING DETAILS</span>
             <h2>About this {{ strtolower($definition['singular']) }}</h2>
-            <p>{{ $item->description ?: 'The resort has not added a description for this option yet.' }}</p>
+            <p>{{ $item->description ?: 'No additional notes have been added for this listing yet.' }}</p>
             @if ($definition['type_field'])
                 <p><strong>Type:</strong> {{ $item->{$definition['type_field']} }}</p>
             @endif
             <p><strong>Capacity:</strong> Up to {{ $item->capacity }} guests</p>
             <p><strong>Price:</strong> ₱{{ number_format((float) $item->price, 2) }} per {{ $definition['price_unit'] }}</p>
+            @php
+                $itemOffers = \App\Support\ResortInventory::parseOffers($item->offers ?? null);
+            @endphp
+            @if ($itemOffers !== [])
+                <div class="listing-detail-offers">
+                    <strong>Included offers:</strong>
+                    <div class="listing-offers-row" aria-label="Included offers">
+                        @foreach ($itemOffers as $offerLabel)
+                            <span class="listing-offer-tag">{{ $offerLabel }}</span>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
             <a class="booking-back-link" href="{{ route('booking.start') }}">Browse booking options</a>
         </section>
     </div>

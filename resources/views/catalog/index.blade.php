@@ -32,6 +32,9 @@
             </form>
         @else
             <form class="guest-availability-search" method="GET" action="{{ route($categorySlug) }}">
+                @if ($categorySlug === 'rooms' && ($roomTypeFilter ?? 'all') !== 'all')
+                    <input type="hidden" name="room_type" value="{{ $roomTypeFilter }}">
+                @endif
                 <div class="guest-date-field">
                     <label for="check_in">Check-in</label>
                     <input id="check_in" type="date" name="check_in" min="{{ today()->toDateString() }}" value="{{ $availabilityFilters['check_in'] ?? '' }}">
@@ -42,9 +45,28 @@
                 </div>
                 <button type="submit">Check availability</button>
                 @if ($hasAvailabilitySearch)
-                    <a href="{{ route($categorySlug) }}">Clear</a>
+                    <a href="{{ route($categorySlug, $categorySlug === 'rooms' && ($roomTypeFilter ?? 'all') !== 'all' ? ['room_type' => $roomTypeFilter] : []) }}">Clear</a>
                 @endif
             </form>
+        @endif
+
+        @if ($categorySlug === 'rooms')
+            <nav class="guest-room-type-filters" aria-label="Filter rooms by type">
+                @foreach (['all' => 'All Rooms', 'air_conditioned' => 'Air Conditioned', 'regular' => 'Regular'] as $typeKey => $typeLabel)
+                    @php
+                        $typeQuery = array_filter([
+                            'check_in' => $availabilityFilters['check_in'] ?? null,
+                            'check_out' => $availabilityFilters['check_out'] ?? null,
+                            'room_type' => $typeKey === 'all' ? null : $typeKey,
+                        ]);
+                    @endphp
+                    <a
+                        href="{{ route('rooms', $typeQuery) }}"
+                        class="{{ ($roomTypeFilter ?? 'all') === $typeKey ? 'is-active' : '' }}"
+                        @if (($roomTypeFilter ?? 'all') === $typeKey) aria-current="page" @endif
+                    >{{ $typeLabel }}</a>
+                @endforeach
+            </nav>
         @endif
 
         @if ($errors->any())
@@ -74,6 +96,16 @@
                 <div class="room-content">
                     <h2>{{ $name }}</h2>
                     <p class="guest-card-description">{{ $item->description }}</p>
+                    @php
+                        $itemOffers = \App\Support\ResortInventory::parseOffers($item->offers ?? null);
+                    @endphp
+                    @if ($itemOffers !== [])
+                        <div class="listing-offers-row" aria-label="Included offers">
+                            @foreach (array_slice($itemOffers, 0, 4) as $offerLabel)
+                                <span class="listing-offer-tag">{{ $offerLabel }}</span>
+                            @endforeach
+                        </div>
+                    @endif
                     <div class="guest-card-details">
                         <span>Up to {{ $item->capacity }} guests</span>
                         <span class="price">₱{{ number_format((float) $item->price, 2) }}<small> / {{ $priceUnit }}</small></span>
@@ -84,9 +116,9 @@
         @empty
             <div class="guest-empty-state">
                 <span class="guest-empty-icon" aria-hidden="true">⌂</span>
-                @if ($hasAvailabilitySearch)
-                    <h2>No {{ Str::lower($category) }} available for those dates</h2>
-                    <p>Try a different date or time.</p>
+                @if ($hasAvailabilitySearch || (($roomTypeFilter ?? 'all') !== 'all'))
+                    <h2>No {{ Str::lower($category) }} match your selected filters</h2>
+                    <p>Try a different room type or date.</p>
                 @else
                     <h2>No {{ Str::lower($category) }} listed yet</h2>
                     <p>Resort inventory will appear here after it is added to the SQLite database.</p>

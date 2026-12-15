@@ -35,7 +35,6 @@
 <header class="navbar">
     <a class="logo" href="{{ route('home') }}">MITCHELL'S <span>PARK</span></a>
     <nav>
-        <a href="{{ route('home') }}">Home</a>
         <a href="{{ route('rooms') }}" class="{{ request()->routeIs('rooms') || request()->route('category') === 'rooms' ? 'is-active' : '' }}">Rooms</a>
         <a href="{{ route('cottages') }}" class="{{ request()->routeIs('cottages') || request()->route('category') === 'cottages' ? 'is-active' : '' }}">Cottages</a>
         <a href="{{ route('events') }}" class="{{ request()->routeIs('events') || request()->route('category') === 'events' ? 'is-active' : '' }}">Events</a>
@@ -57,10 +56,14 @@
 
 @yield('content')
 
-@if ($customerLayout)
-    @include('layouts.checkout-confirm-modal')
+@if ($adminLayout)
+    @include('layouts.admin-confirm-modal')
+@elseif (! request()->routeIs('login', 'register', 'password.*'))
+    @if ($customerLayout)
+        @include('layouts.checkout-confirm-modal')
+    @endif
     @include('layouts.customer-chat-widget')
-    <script src="{{ asset('js/customer-chat.js') }}" defer></script>
+    <script src="{{ asset('js/customer-chat.js').'?v='.filemtime(public_path('js/customer-chat.js')) }}" defer></script>
 @endif
 
 <script

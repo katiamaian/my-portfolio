@@ -946,7 +946,7 @@ html[data-theme="dark"] .home-page .landing-room-card {
         gap: 10px;
     }
 
-    .home-page .navbar nav a:not(.nav-home):not(.book-now):not(.login-link),
+    .home-page .navbar nav a:not(.book-now):not(.login-link),
     .nav-divider {
         display: none;
     }
@@ -989,7 +989,6 @@ html[data-theme="dark"] .home-page .landing-room-card {
     }
 
     .home-page .navbar .brand-copy small,
-    .home-page .navbar nav .nav-home,
     .home-page .navbar nav .login-link,
     .home-page .navbar nav .book-now {
         display: none;

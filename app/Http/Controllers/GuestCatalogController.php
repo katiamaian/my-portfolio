@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Support\ResortInventory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class GuestCatalogController extends Controller
@@ -14,9 +15,9 @@ class GuestCatalogController extends Controller
         return $this->catalog(
             $request,
             'rooms',
-            'A RESTFUL PLACE TO UNWIND',
-            'Find your perfect room',
-            'Relax into comfort. Browse our rooms and find the right space for your stay.',
+            'ACCOMMODATIONS',
+            'Rooms',
+            'Compare air conditioned and regular rooms, check open dates, and book online.',
             'night'
         );
     }
@@ -26,9 +27,9 @@ class GuestCatalogController extends Controller
         return $this->catalog(
             $request,
             'cottages',
-            'A PRIVATE CORNER OF PARADISE',
-            'Make room for relaxation',
-            'Find your own peaceful retreat in one of our private cottages.',
+            'DAY & OVERNIGHT',
+            'Cottages',
+            'Browse private and family cottages available for your visit.',
             'night'
         );
     }
@@ -38,9 +39,9 @@ class GuestCatalogController extends Controller
         return $this->catalog(
             $request,
             'events',
-            'GATHER, CELEBRATE, REMEMBER',
-            'Make it a day to remember',
-            'Find the perfect setting for your celebration, gathering, or special event.',
+            'GATHERINGS & FUNCTIONS',
+            'Event Venues',
+            'Reserve a venue with flexible time slots for birthdays, reunions, and celebrations.',
             'event'
         );
     }
@@ -73,12 +74,24 @@ class GuestCatalogController extends Controller
                 'check_in' => ['nullable', 'required_with:check_out', 'date_format:Y-m-d', 'after_or_equal:today'],
                 'check_out' => ['nullable', 'required_with:check_in', 'date_format:Y-m-d', 'after:check_in'],
             ];
+        if ($slug === 'rooms') {
+            $rules['room_type'] = ['nullable', Rule::in(['all', 'air_conditioned', 'regular'])];
+        }
         $filters = $request->validate($rules);
+        $roomTypeFilter = $slug === 'rooms' ? ($filters['room_type'] ?? 'all') : 'all';
         $hasAvailabilitySearch = $slug === 'events'
             ? isset($filters['event_date'], $filters['start_time'], $filters['end_time'])
             : isset($filters['check_in'], $filters['check_out']);
 
         $itemsQuery = DB::table($definition['table']);
+
+        if ($slug === 'rooms') {
+            if ($roomTypeFilter === 'air_conditioned') {
+                $itemsQuery->whereRaw('LOWER(room_type) LIKE ?', ['%air%']);
+            } elseif ($roomTypeFilter === 'regular') {
+                $itemsQuery->whereRaw('LOWER(room_type) LIKE ?', ['%regular%']);
+            }
+        }
 
         if ($hasAvailabilitySearch) {
             $itemsQuery
@@ -117,6 +130,7 @@ class GuestCatalogController extends Controller
             'description' => $description,
             'availabilityFilters' => $filters,
             'hasAvailabilitySearch' => $hasAvailabilitySearch,
+            'roomTypeFilter' => $roomTypeFilter,
         ]);
     }
 }

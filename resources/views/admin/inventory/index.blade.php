@@ -29,6 +29,18 @@
         @endforeach
     </nav>
 
+    @if ($category === 'rooms')
+        <nav class="admin-booking-filters admin-room-type-filters" aria-label="Filter rooms by type">
+            @foreach (['all' => 'All Types', 'air_conditioned' => 'Air Conditioned', 'regular' => 'Regular'] as $typeKey => $typeLabel)
+                <a
+                    href="{{ route('admin.inventory.index', ['category' => 'rooms', 'room_type' => $typeKey === 'all' ? null : $typeKey]) }}"
+                    class="{{ ($roomTypeFilter ?? 'all') === $typeKey ? 'active' : '' }}"
+                    @if (($roomTypeFilter ?? 'all') === $typeKey) aria-current="page" @endif
+                >{{ $typeLabel }}</a>
+            @endforeach
+        </nav>
+    @endif
+
     <section class="admin-workflow-list admin-inventory-grid">
         @forelse ($items as $item)
             <article class="admin-workflow-card admin-inventory-card">
@@ -49,11 +61,36 @@
                         <p>{{ $item->room_type }}</p>
                     @endif
                     <p>{{ $item->description ?: 'No description provided.' }}</p>
+                    @php
+                        $itemOffers = \App\Support\ResortInventory::parseOffers($item->offers ?? null);
+                    @endphp
+                    @if ($itemOffers !== [])
+                        <div class="listing-offers-row" aria-label="Included offers">
+                            @foreach ($itemOffers as $offerLabel)
+                                <span class="listing-offer-tag">{{ $offerLabel }}</span>
+                            @endforeach
+                        </div>
+                    @endif
                     <div class="admin-workflow-facts">
                         <span>Capacity: <strong>{{ $item->capacity }}</strong></span>
                         <span>Price: <strong>₱{{ number_format((float) $item->price, 2) }} / {{ $definition['price_unit'] }}</strong></span>
                     </div>
-                    <a class="admin-secondary-link" href="{{ route('admin.inventory.edit', ['category' => $category, 'item' => $item->id]) }}">Edit listing</a>
+                    <div class="admin-inventory-actions">
+                        <a class="admin-secondary-link" href="{{ route('admin.inventory.edit', ['category' => $category, 'item' => $item->id]) }}">Edit listing</a>
+                        <form
+                            method="POST"
+                            action="{{ route('admin.inventory.destroy', ['category' => $category, 'item' => $item->id]) }}"
+                            data-admin-confirm-form
+                            data-confirm-eyebrow="CONFIRM DELETE"
+                            data-confirm-title="Delete {{ strtolower($definition['singular']) }}?"
+                            data-confirm-item="{{ $item->{$definition['name_field']} }}"
+                            data-confirm-action="Yes, Delete"
+                        >
+                            @csrf
+                            @method('DELETE')
+                            <button class="admin-secondary-button admin-delete-button" type="submit" value="rejected">Delete</button>
+                        </form>
+                    </div>
                 </div>
             </article>
         @empty

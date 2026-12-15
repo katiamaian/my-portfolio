@@ -11,14 +11,30 @@ use Illuminate\View\View;
 
 class AdminInventoryController extends Controller
 {
-    public function index(string $category): View
+    public function index(Request $request, string $category): View
     {
         $definition = ResortInventory::definition($category);
+        $roomTypeFilter = $category === 'rooms'
+            ? (string) $request->query('room_type', 'all')
+            : 'all';
+        if (! \in_array($roomTypeFilter, ['all', 'air_conditioned', 'regular'], true)) {
+            $roomTypeFilter = 'all';
+        }
+
+        $query = DB::table($definition['table']);
+        if ($category === 'rooms') {
+            if ($roomTypeFilter === 'air_conditioned') {
+                $query->whereRaw('LOWER(room_type) LIKE ?', ['%air%']);
+            } elseif ($roomTypeFilter === 'regular') {
+                $query->whereRaw('LOWER(room_type) LIKE ?', ['%regular%']);
+            }
+        }
 
         return view('admin.inventory.index', [
             'category' => $category,
             'definition' => $definition,
-            'items' => DB::table($definition['table'])
+            'roomTypeFilter' => $roomTypeFilter,
+            'items' => $query
                 ->orderByDesc('id')
                 ->get(),
         ]);
@@ -78,6 +94,39 @@ class AdminInventoryController extends Controller
             ->with('status', $definition['singular'].' listing updated.');
     }
 
+    public function destroy(string $category, int $item): RedirectResponse
+    {
+        $definition = ResortInventory::definition($category);
+        $record = DB::table($definition['table'])->where('id', $item)->first();
+        abort_if($record === null, 404);
+
+        $hasActiveBookings = DB::table('bookings')
+            ->where($definition['booking_column'], $item)
+            ->whereIn('status', ['pending', 'approved'])
+            ->exists();
+
+        if ($hasActiveBookings) {
+            return redirect()
+                ->route('admin.inventory.index', ['category' => $category])
+                ->withErrors([
+                    'delete' => 'Cannot delete this listing while it has pending or approved bookings. Set its availability to Maintenance instead.',
+                ]);
+        }
+
+        DB::table($definition['table'])->where('id', $item)->delete();
+
+        if (\is_string($record->image ?? null) && str_starts_with($record->image, 'uploads/')) {
+            $fullPath = public_path($record->image);
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+            }
+        }
+
+        return redirect()
+            ->route('admin.inventory.index', ['category' => $category])
+            ->with('status', $definition['singular'].' deleted from the catalog.');
+    }
+
     private function validatedListing(Request $request, string $category, ?object $current = null): array
     {
         $definition = ResortInventory::definition($category);
@@ -85,6 +134,8 @@ class AdminInventoryController extends Controller
         $rules = [
             $nameField => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'offers' => ['nullable', 'array', 'max:30'],
+            'offers.*' => ['nullable', 'string', 'max:80'],
             'capacity' => ['required', 'integer', 'min:1', 'max:10000'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
             'status' => ['required', Rule::in(['available', 'maintenance'])],
@@ -97,9 +148,18 @@ class AdminInventoryController extends Controller
         }
 
         $validated = $request->validate($rules);
+        $offers = [];
+        foreach ($validated['offers'] ?? [] as $rawOffer) {
+            $label = trim((string) $rawOffer);
+            if ($label !== '' && ! \in_array($label, $offers, true)) {
+                $offers[] = $label;
+            }
+        }
+
         $data = [
             $nameField => trim($validated[$nameField]),
             'description' => isset($validated['description']) ? trim($validated['description']) : null,
+            'offers' => $offers !== [] ? json_encode($offers, JSON_UNESCAPED_UNICODE) : null,
             'capacity' => $validated['capacity'],
             'price' => $validated['price'],
             'status' => $validated['status'],
