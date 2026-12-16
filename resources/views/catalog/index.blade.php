@@ -11,44 +11,37 @@
         <p>{{ $description }}</p>
         <span class="guest-catalog-count">{{ $items->count() }} {{ Str::lower($items->count() === 1 ? Str::singular($category) : Str::plural($category)) }} to discover</span>
 
-        @if ($categorySlug === 'events')
-            <form class="guest-availability-search guest-event-search" method="GET" action="{{ route($categorySlug) }}">
-                <div class="guest-date-field">
-                    <label for="event_date">Event date</label>
-                    <input id="event_date" type="date" name="event_date" min="{{ today()->toDateString() }}" value="{{ $availabilityFilters['event_date'] ?? '' }}">
-                </div>
-                <div class="guest-date-field">
-                    <label for="start_time">Start time</label>
-                    <input id="start_time" type="time" name="start_time" value="{{ $availabilityFilters['start_time'] ?? '' }}">
-                </div>
-                <div class="guest-date-field">
-                    <label for="end_time">End time</label>
-                    <input id="end_time" type="time" name="end_time" value="{{ $availabilityFilters['end_time'] ?? '' }}">
-                </div>
-                <button type="submit">Check availability</button>
-                @if ($hasAvailabilitySearch)
-                    <a href="{{ route($categorySlug) }}">Clear</a>
-                @endif
-            </form>
-        @else
-            <form class="guest-availability-search" method="GET" action="{{ route($categorySlug) }}">
-                @if ($categorySlug === 'rooms' && ($roomTypeFilter ?? 'all') !== 'all')
-                    <input type="hidden" name="room_type" value="{{ $roomTypeFilter }}">
-                @endif
-                <div class="guest-date-field">
-                    <label for="check_in">Check-in</label>
-                    <input id="check_in" type="date" name="check_in" min="{{ today()->toDateString() }}" value="{{ $availabilityFilters['check_in'] ?? '' }}">
-                </div>
-                <div class="guest-date-field">
-                    <label for="check_out">Check-out</label>
-                    <input id="check_out" type="date" name="check_out" min="{{ today()->toDateString() }}" value="{{ $availabilityFilters['check_out'] ?? '' }}">
-                </div>
-                <button type="submit">Check availability</button>
-                @if ($hasAvailabilitySearch)
-                    <a href="{{ route($categorySlug, $categorySlug === 'rooms' && ($roomTypeFilter ?? 'all') !== 'all' ? ['room_type' => $roomTypeFilter] : []) }}">Clear</a>
-                @endif
-            </form>
-        @endif
+        @php
+            $todayManila = \Illuminate\Support\Carbon::now(\App\Support\BookingMonitoring::DISPLAY_TIMEZONE)->toDateString();
+        @endphp
+        <form class="guest-availability-search guest-flex-search" method="GET" action="{{ route($categorySlug) }}">
+            @if ($categorySlug === 'rooms' && ($roomTypeFilter ?? 'all') !== 'all')
+                <input type="hidden" name="room_type" value="{{ $roomTypeFilter }}">
+            @endif
+            <div class="guest-date-field">
+                <label for="check_in">Check-in date</label>
+                <input id="check_in" type="date" name="check_in" min="{{ $todayManila }}" value="{{ $availabilityFilters['check_in'] ?? $todayManila }}">
+            </div>
+            <div class="guest-date-field">
+                <label for="start_time">Start time</label>
+                <input id="start_time" type="time" name="start_time" value="{{ $availabilityFilters['start_time'] ?? ($categorySlug === 'events' ? '09:00' : '14:00') }}">
+            </div>
+            <div class="guest-date-field">
+                <label for="duration_type">Stay type</label>
+                <select id="duration_type" name="duration_type">
+                    <option value="hourly" @selected(($availabilityFilters['duration_type'] ?? ($categorySlug === 'events' ? 'hourly' : 'daily')) === 'hourly')>Hourly</option>
+                    <option value="daily" @selected(($availabilityFilters['duration_type'] ?? ($categorySlug === 'events' ? 'hourly' : 'daily')) === 'daily')>Daily</option>
+                </select>
+            </div>
+            <div class="guest-date-field">
+                <label for="duration_value">Hours / Days</label>
+                <input id="duration_value" type="number" name="duration_value" min="1" max="365" value="{{ $availabilityFilters['duration_value'] ?? ($categorySlug === 'events' ? 4 : 1) }}">
+            </div>
+            <button type="submit">Check availability</button>
+            @if ($hasAvailabilitySearch)
+                <a href="{{ route($categorySlug, $categorySlug === 'rooms' && ($roomTypeFilter ?? 'all') !== 'all' ? ['room_type' => $roomTypeFilter] : []) }}">Clear</a>
+            @endif
+        </form>
 
         @if ($categorySlug === 'rooms')
             <nav class="guest-room-type-filters" aria-label="Filter rooms by type">
@@ -106,9 +99,12 @@
                             @endforeach
                         </div>
                     @endif
+                    @php
+                        $itemRates = \App\Support\StayDurationCalculator::pricingRules($item);
+                    @endphp
                     <div class="guest-card-details">
                         <span>Up to {{ $item->capacity }} guests</span>
-                        <span class="price">₱{{ number_format((float) $item->price, 2) }}<small> / {{ $priceUnit }}</small></span>
+                        <span class="price">₱{{ number_format($itemRates['daily_rate'], 2) }}<small> / day · ₱{{ number_format($itemRates['hourly_rate'], 2) }} / hr</small></span>
                     </div>
                     <a class="btn" href="{{ route('inventory.show', ['category' => $categorySlug, 'item' => $item->id]) }}">View full details</a>
                 </div>

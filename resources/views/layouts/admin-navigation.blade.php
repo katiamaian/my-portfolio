@@ -9,7 +9,9 @@
     $pendingRefundCount = \Illuminate\Support\Facades\DB::table('refund_requests')
         ->where('status', 'pending')
         ->count();
-    $adminNotificationCount = $adminUnreadCount + $pendingBookingCount;
+    $adminMonitoringSnapshot = \App\Support\BookingMonitoring::snapshot();
+    $adminMonitoringAlerts = $adminMonitoringSnapshot['alerts'];
+    $adminNotificationCount = $adminUnreadCount + $pendingBookingCount + count($adminMonitoringAlerts);
 @endphp
 
 <header class="top-account-bar admin-topbar" aria-label="Administrator account header">
@@ -30,13 +32,17 @@
             </summary>
             <div class="top-notification-dropdown">
                 <strong>Notifications</strong>
+                @foreach (array_slice($adminMonitoringAlerts, 0, 3) as $monAlert)
+                    <p>{{ $monAlert['title'] }}</p>
+                    <a href="{{ route('admin.dashboard') }}#live-booking-monitoring">Monitor active stays</a>
+                @endforeach
                 @if ($pendingBookingCount > 0)
                     <p>{{ $pendingBookingCount }} pending {{ Str::plural('booking', $pendingBookingCount) }}</p>
                     <a href="{{ route('admin.bookings.index') }}">View booking requests</a>
                 @endif
                 @if ($adminUnreadCount > 0)
                     <p>{{ $adminUnreadCount }} unread customer {{ Str::plural('message', $adminUnreadCount) }}</p>
-                @elseif ($pendingBookingCount === 0)
+                @elseif ($pendingBookingCount === 0 && empty($adminMonitoringAlerts))
                     <p>No new notifications</p>
                 @endif
             </div>

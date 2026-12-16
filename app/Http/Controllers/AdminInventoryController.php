@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Support\ResortInventory;
+use App\Support\StayDurationCalculator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AdminInventoryController extends Controller
@@ -137,7 +139,16 @@ class AdminInventoryController extends Controller
             'offers' => ['nullable', 'array', 'max:30'],
             'offers.*' => ['nullable', 'string', 'max:80'],
             'capacity' => ['required', 'integer', 'min:1', 'max:10000'],
-            'price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01'],
+            'price' => ['nullable', 'required_without:daily_rate', 'numeric', 'decimal:0,2', 'min:0.01'],
+            'daily_rate' => ['nullable', 'required_without:price', 'numeric', 'decimal:0,2', 'min:0.01'],
+            'hourly_rate' => ['nullable', 'numeric', 'decimal:0,2', 'min:0.01'],
+            'overnight_rate' => ['nullable', 'numeric', 'decimal:0,2', 'min:0.01'],
+            'additional_charge' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999'],
+            'min_hours' => ['nullable', 'integer', 'min:1', 'max:720'],
+            'max_hours' => ['nullable', 'integer', 'min:1', 'max:720', 'gte:min_hours'],
+            'min_days' => ['nullable', 'integer', 'min:1', 'max:365'],
+            'max_days' => ['nullable', 'integer', 'min:1', 'max:365', 'gte:min_days'],
+            'cleaning_buffer_minutes' => ['nullable', 'integer', 'min:0', 'max:1440'],
             'status' => ['required', Rule::in(['available', 'maintenance'])],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'remove_image' => ['sometimes', 'boolean'],
@@ -156,12 +167,44 @@ class AdminInventoryController extends Controller
             }
         }
 
+        $dailyRate = isset($validated['daily_rate']) && $validated['daily_rate'] !== ''
+            ? round((float) $validated['daily_rate'], 2)
+            : round((float) $validated['price'], 2);
+
+        $hourlyRate = isset($validated['hourly_rate']) && $validated['hourly_rate'] !== ''
+            ? round((float) $validated['hourly_rate'], 2)
+            : StayDurationCalculator::suggestedHourlyRate($dailyRate);
+
+        if ($hourlyRate > $dailyRate) {
+            throw ValidationException::withMessages([
+                'hourly_rate' => 'Hourly rate (₱'.number_format($hourlyRate, 2).') cannot exceed the Daily rate (₱'.number_format($dailyRate, 2).').',
+            ]);
+        }
+
+        $overnightRate = isset($validated['overnight_rate']) && $validated['overnight_rate'] !== ''
+            ? round((float) $validated['overnight_rate'], 2)
+            : null;
+
+        $minHours = (int) ($validated['min_hours'] ?? ($current->min_hours ?? 1));
+        $maxHours = max($minHours, (int) ($validated['max_hours'] ?? ($current->max_hours ?? 72)));
+        $minDays = (int) ($validated['min_days'] ?? ($current->min_days ?? 1));
+        $maxDays = max($minDays, (int) ($validated['max_days'] ?? ($current->max_days ?? 60)));
+
         $data = [
             $nameField => trim($validated[$nameField]),
             'description' => isset($validated['description']) ? trim($validated['description']) : null,
             'offers' => $offers !== [] ? json_encode($offers, JSON_UNESCAPED_UNICODE) : null,
             'capacity' => $validated['capacity'],
-            'price' => $validated['price'],
+            'price' => $dailyRate,
+            'daily_rate' => $dailyRate,
+            'hourly_rate' => $hourlyRate,
+            'overnight_rate' => $overnightRate,
+            'additional_charge' => round((float) ($validated['additional_charge'] ?? 0), 2),
+            'min_hours' => $minHours,
+            'max_hours' => $maxHours,
+            'min_days' => $minDays,
+            'max_days' => $maxDays,
+            'cleaning_buffer_minutes' => (int) ($validated['cleaning_buffer_minutes'] ?? 0),
             'status' => $validated['status'],
             'image' => $current->image ?? null,
         ];

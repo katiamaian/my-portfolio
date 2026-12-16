@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\BookingMonitoring;
 use App\Support\ResortInventory;
+use App\Support\StayDurationCalculator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -64,24 +67,27 @@ class GuestCatalogController extends Controller
         string $priceUnit
     ): View {
         $definition = ResortInventory::definition($slug);
-        $rules = $slug === 'events'
-            ? [
-                'event_date' => ['nullable', 'required_with:start_time,end_time', 'date_format:Y-m-d', 'after_or_equal:today'],
-                'start_time' => ['nullable', 'required_with:event_date,end_time', 'date_format:H:i'],
-                'end_time' => ['nullable', 'required_with:event_date,start_time', 'date_format:H:i', 'after:start_time'],
-            ]
-            : [
-                'check_in' => ['nullable', 'required_with:check_out', 'date_format:Y-m-d', 'after_or_equal:today'],
-                'check_out' => ['nullable', 'required_with:check_in', 'date_format:Y-m-d', 'after:check_in'],
-            ];
+        $todayManila = Carbon::now(BookingMonitoring::DISPLAY_TIMEZONE)->toDateString();
+
+        $rules = [
+            'check_in' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:'.$todayManila],
+            'check_out' => ['nullable', 'required_with:check_in', 'date_format:Y-m-d', 'after:check_in'],
+            'start_time' => ['nullable', 'date_format:H:i'],
+            'duration_type' => ['nullable', Rule::in(['hourly', 'daily'])],
+            'duration_value' => ['nullable', 'integer', 'min:1', 'max:720'],
+            'event_date' => ['nullable', 'required_with:start_time,end_time', 'date_format:Y-m-d', 'after_or_equal:'.$todayManila],
+            'end_time' => ['nullable', 'date_format:H:i'],
+        ];
         if ($slug === 'rooms') {
             $rules['room_type'] = ['nullable', Rule::in(['all', 'air_conditioned', 'regular'])];
         }
         $filters = $request->validate($rules);
         $roomTypeFilter = $slug === 'rooms' ? ($filters['room_type'] ?? 'all') : 'all';
-        $hasAvailabilitySearch = $slug === 'events'
+
+        $isFlexibleSearch = isset($filters['check_in'], $filters['duration_type'], $filters['duration_value']);
+        $hasAvailabilitySearch = $isFlexibleSearch || ($slug === 'events'
             ? isset($filters['event_date'], $filters['start_time'], $filters['end_time'])
-            : isset($filters['check_in'], $filters['check_out']);
+            : isset($filters['check_in'], $filters['check_out']));
 
         $itemsQuery = DB::table($definition['table']);
 
@@ -94,32 +100,60 @@ class GuestCatalogController extends Controller
         }
 
         if ($hasAvailabilitySearch) {
-            $itemsQuery
-                ->where($definition['table'].'.status', 'available')
-                ->whereNotExists(function ($bookings) use ($definition, $slug, $filters): void {
-                    $bookings
-                        ->selectRaw('1')
-                        ->from('bookings')
-                        ->whereColumn('bookings.'.$definition['booking_column'], $definition['table'].'.id')
-                        ->whereIn('bookings.status', ['pending', 'approved']);
+            $itemsQuery->where($definition['table'].'.status', 'available');
+        }
 
-                    if ($slug === 'events') {
-                        $bookings
-                            ->where('bookings.event_date', $filters['event_date'])
-                            ->where('bookings.start_time', '<', $filters['end_time'])
-                            ->where('bookings.end_time', '>', $filters['start_time']);
+        $items = $itemsQuery->orderBy($definition['name_field'])->get();
 
-                        return;
+        if ($hasAvailabilitySearch) {
+            $tz = BookingMonitoring::DISPLAY_TIMEZONE;
+            $items = $items->filter(function (object $item) use ($slug, $filters, $isFlexibleSearch, $tz): bool {
+                $rules = StayDurationCalculator::pricingRules($item);
+                if ($isFlexibleSearch) {
+                    try {
+                        $calc = StayDurationCalculator::calculateStay(
+                            $item,
+                            (string) $filters['duration_type'],
+                            (int) $filters['duration_value'],
+                            (string) $filters['check_in'],
+                            (string) ($filters['start_time'] ?? ($slug === 'events' ? '09:00' : '14:00'))
+                        );
+                    } catch (\Throwable) {
+                        return false;
                     }
 
-                    $bookings
-                        ->where('bookings.check_in', '<', $filters['check_out'])
-                        ->where('bookings.check_out', '>', $filters['check_in']);
-                });
+                    return StayDurationCalculator::findOverlap(
+                        $slug,
+                        (int) $item->id,
+                        $calc['starts_at'],
+                        $calc['ends_at'],
+                        $rules['cleaning_buffer_minutes']
+                    ) === null;
+                }
+
+                if ($slug === 'events') {
+                    $s = Carbon::parse($filters['event_date'].' '.$filters['start_time'], $tz);
+                    $e = Carbon::parse($filters['event_date'].' '.$filters['end_time'], $tz);
+                    if ($e->lte($s)) {
+                        $e->addDay();
+                    }
+                } else {
+                    $s = Carbon::parse($filters['check_in'].' 00:00:00', $tz);
+                    $e = Carbon::parse($filters['check_out'].' 12:00:00', $tz);
+                }
+
+                return StayDurationCalculator::findOverlap(
+                    $slug,
+                    (int) $item->id,
+                    $s,
+                    $e,
+                    $rules['cleaning_buffer_minutes']
+                ) === null;
+            })->values();
         }
 
         return view('catalog.index', [
-            'items' => $itemsQuery->orderBy($definition['name_field'])->get(),
+            'items' => $items,
             'nameField' => $definition['name_field'],
             'typeField' => $definition['type_field'],
             'category' => $definition['label'],

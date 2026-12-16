@@ -71,9 +71,19 @@
                             @endforeach
                         </div>
                     @endif
+                    @php
+                        $itemRates = \App\Support\StayDurationCalculator::pricingRules($item);
+                    @endphp
                     <div class="admin-workflow-facts">
                         <span>Capacity: <strong>{{ $item->capacity }}</strong></span>
-                        <span>Price: <strong>₱{{ number_format((float) $item->price, 2) }} / {{ $definition['price_unit'] }}</strong></span>
+                        <span>Daily: <strong>₱{{ number_format($itemRates['daily_rate'], 2) }}</strong></span>
+                        <span>Hourly: <strong>₱{{ number_format($itemRates['hourly_rate'], 2) }}</strong></span>
+                        @if ($itemRates['overnight_rate'] !== null)
+                            <span>Overnight: <strong>₱{{ number_format($itemRates['overnight_rate'], 2) }}</strong></span>
+                        @endif
+                        @if ($itemRates['cleaning_buffer_minutes'] > 0)
+                            <span>Prep buffer: <strong>{{ $itemRates['cleaning_buffer_minutes'] }}m</strong></span>
+                        @endif
                     </div>
                     <div class="admin-inventory-actions">
                         <a class="admin-secondary-link" href="{{ route('admin.inventory.edit', ['category' => $category, 'item' => $item->id]) }}">Edit listing</a>

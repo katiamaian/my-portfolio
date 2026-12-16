@@ -24,9 +24,12 @@
                 <span class="booking-summary-label">{{ $definition['label'] }}</span>
                 <h1>{{ $name }}</h1>
                 <p class="booking-summary-description">{{ $item->description ?: 'More information about this option is available from the resort.' }}</p>
+                @php
+                    $showRates = \App\Support\StayDurationCalculator::pricingRules($item);
+                @endphp
                 <div class="booking-summary-facts">
                     <span>Up to {{ $item->capacity }} guests</span>
-                    <strong>₱{{ number_format((float) $item->price, 2) }}<small> / {{ $definition['price_unit'] }}</small></strong>
+                    <strong>₱{{ number_format($showRates['daily_rate'], 2) }}<small> / day · ₱{{ number_format($showRates['hourly_rate'], 2) }} / hr</small></strong>
                 </div>
                 <p class="guest-availability-badge {{ $item->status === 'available' ? 'is-available' : 'is-unavailable' }}">
                     {{ $item->status === 'available' ? 'Available to request' : 'Currently unavailable' }}
@@ -49,7 +52,17 @@
                 <p><strong>Type:</strong> {{ $item->{$definition['type_field']} }}</p>
             @endif
             <p><strong>Capacity:</strong> Up to {{ $item->capacity }} guests</p>
-            <p><strong>Price:</strong> ₱{{ number_format((float) $item->price, 2) }} per {{ $definition['price_unit'] }}</p>
+            <p><strong>Hourly Rate:</strong> ₱{{ number_format($showRates['hourly_rate'], 2) }} / hour ({{ $showRates['min_hours'] }}–{{ $showRates['max_hours'] }} hours)</p>
+            <p><strong>Daily Rate:</strong> ₱{{ number_format($showRates['daily_rate'], 2) }} / day ({{ $showRates['min_days'] }}–{{ $showRates['max_days'] }} days)</p>
+            @if ($showRates['overnight_rate'] !== null)
+                <p><strong>Optional Overnight Rate:</strong> ₱{{ number_format($showRates['overnight_rate'], 2) }}</p>
+            @endif
+            @if ($showRates['additional_charge'] > 0)
+                <p><strong>Additional Charges:</strong> ₱{{ number_format($showRates['additional_charge'], 2) }}</p>
+            @endif
+            @if ($showRates['cleaning_buffer_minutes'] > 0)
+                <p><strong>Cleaning / Prep Buffer:</strong> {{ $showRates['cleaning_buffer_minutes'] }} minutes between bookings</p>
+            @endif
             @php
                 $itemOffers = \App\Support\ResortInventory::parseOffers($item->offers ?? null);
             @endphp

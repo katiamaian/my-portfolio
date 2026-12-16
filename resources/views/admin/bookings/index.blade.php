@@ -183,11 +183,15 @@
                 && \is_string($booking->payment_proof_path)
                 && $booking->payment_proof_path !== '';
             $bookingFullyPaid = $hasPaymentProof || (float) $booking->amount_paid >= (float) $booking->total_price;
+            [$schedStart, $schedEnd] = \App\Support\BookingMonitoring::resolveSchedule($booking);
+            $tz = \App\Support\BookingMonitoring::DISPLAY_TIMEZONE;
+            $durationLabel = $booking->duration_label ?? \App\Support\StayDurationCalculator::formatDurationLabel($booking);
+            $pendingExt = $booking->pending_extension ?? null;
         @endphp
         <article class="admin-booking-card">
             <header class="admin-booking-card-header">
                 <div>
-                    <span class="admin-booking-kind">{{ $booking->category_label }} request</span>
+                    <span class="admin-booking-kind">{{ $booking->category_label }} request · {{ $durationLabel }} · BK-{{ str_pad((string) $booking->id, 5, '0', STR_PAD_LEFT) }}</span>
                     <h2>{{ $booking->item_name }}</h2>
                     <a class="admin-booking-customer" href="{{ route('admin.customers.show', ['customer' => $booking->user_id]) }}">
                         <span class="admin-booking-customer-avatar" aria-hidden="true">
@@ -209,24 +213,49 @@
                         <p class="admin-booking-review-warning">Cancellation/refund request awaiting review</p>
                     @endif
                 </div>
-                <span class="admin-booking-status is-{{ $booking->status }}">{{ ucfirst(str_replace('_', ' ', $booking->status)) }}</span>
+                <span class="admin-booking-status is-{{ $booking->status }}">
+                    @if ($booking->status === 'approved' && ! empty($booking->scheduled_start_at) && empty($booking->checked_in_at))
+                        Approved · Awaiting Check-In
+                    @else
+                        {{ ucfirst(str_replace('_', ' ', $booking->status)) }}
+                    @endif
+                </span>
             </header>
 
-            @if ($booking->category_key === 'events')
+            @if ($booking->category_key === 'events' && $booking->event_type)
                 <div class="admin-booking-event">
                     <span>EVENT</span>
                     <strong>{{ $booking->event_type }}</strong>
                 </div>
-                <div class="admin-booking-facts">
-                    <div><small>EVENT DATE</small><strong>{{ \Illuminate\Support\Carbon::parse($booking->event_date)->format('Y-m-d') }}</strong></div>
-                    <div><small>TIME</small><strong>{{ substr($booking->start_time, 0, 5) }}–{{ substr($booking->end_time, 0, 5) }}</strong></div>
-                    <div><small>GUESTS</small><strong>{{ $booking->guests }}</strong></div>
-                </div>
-            @else
-                <div class="admin-booking-facts">
-                    <div><small>CHECK-IN</small><strong>{{ \Illuminate\Support\Carbon::parse($booking->check_in)->format('Y-m-d') }}</strong></div>
-                    <div><small>CHECK-OUT</small><strong>{{ \Illuminate\Support\Carbon::parse($booking->check_out)->format('Y-m-d') }}</strong></div>
-                    <div><small>GUESTS</small><strong>{{ $booking->guests }}</strong></div>
+            @endif
+            <div class="admin-booking-facts">
+                <div><small>CHECK-IN</small><strong>{{ $schedStart ? $schedStart->format('M j, Y g:i A') : '—' }}</strong></div>
+                <div><small>EXPECTED CHECKOUT</small><strong>{{ $schedEnd ? $schedEnd->format('M j, Y g:i A') : '—' }}</strong></div>
+                <div><small>DURATION</small><strong>{{ $durationLabel }}</strong></div>
+                <div><small>GUESTS</small><strong>{{ $booking->guests }}</strong></div>
+            </div>
+
+            @if ($pendingExt)
+                @php
+                    $extEndLabel = \Illuminate\Support\Carbon::parse($pendingExt->requested_end_at, 'UTC')->setTimezone($tz)->format('M j, Y g:i A');
+                @endphp
+                <div class="admin-extension-alert">
+                    <div>
+                        <strong>Extension Request: +{{ $pendingExt->duration_value }} {{ $pendingExt->duration_type === 'hourly' ? 'hr(s)' : 'day(s)' }}</strong>
+                        <p>New expected checkout: {{ $extEndLabel }} · +₱{{ number_format((float) $pendingExt->additional_price, 2) }}@if ($pendingExt->reason) · "{{ $pendingExt->reason }}"@endif</p>
+                    </div>
+                    <div class="admin-booking-actions">
+                        <form method="POST" action="{{ route('admin.extensions.review', ['extension' => $pendingExt->id]) }}">
+                            @csrf
+                            <input type="hidden" name="status" value="approved">
+                            <button class="admin-booking-approve" type="submit">Approve Extension</button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.extensions.review', ['extension' => $pendingExt->id]) }}">
+                            @csrf
+                            <input type="hidden" name="status" value="rejected">
+                            <button class="admin-booking-reject" type="submit">Reject</button>
+                        </form>
+                    </div>
                 </div>
             @endif
 
@@ -263,8 +292,21 @@
                             <button class="admin-booking-reject" type="submit">Reject</button>
                         </form>
                     </div>
+                @elseif (in_array($booking->status, ['approved', 'expired'], true) && $booking->checked_out_at === null)
+                    <div class="admin-booking-actions">
+                        @if ($booking->status === 'approved' && empty($booking->checked_in_at))
+                            <form method="POST" action="{{ route('admin.bookings.check-in', ['booking' => $booking->id]) }}">
+                                @csrf
+                                <button class="admin-booking-approve" type="submit">Confirm Arrival (Check In)</button>
+                            </form>
+                        @endif
+                        <form method="POST" action="{{ route('admin.bookings.check-out', ['booking' => $booking->id]) }}">
+                            @csrf
+                            <button class="booking-checkout-btn" type="submit">Confirm Check Out</button>
+                        </form>
+                    </div>
                 @elseif ($booking->status === 'checked_out' && $booking->checked_out_at)
-                    <span class="admin-booking-reviewed">Checked out {{ \Illuminate\Support\Carbon::parse($booking->checked_out_at)->format('M j, Y g:i A') }}</span>
+                    <span class="admin-booking-reviewed">Checked out {{ \Illuminate\Support\Carbon::parse($booking->checked_out_at, 'UTC')->setTimezone($tz)->format('M j, Y g:i A') }}</span>
                 @else
                     <span class="admin-booking-reviewed">This request has been reviewed</span>
                 @endif

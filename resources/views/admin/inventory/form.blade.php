@@ -49,6 +49,20 @@
                 </div>
             @endif
 
+            @php
+                $defaultRules = $item ? \App\Support\StayDurationCalculator::pricingRules($item) : [
+                    'hourly_rate' => '',
+                    'daily_rate' => '',
+                    'overnight_rate' => '',
+                    'additional_charge' => '0',
+                    'min_hours' => 1,
+                    'max_hours' => 72,
+                    'min_days' => 1,
+                    'max_days' => 60,
+                    'cleaning_buffer_minutes' => 0,
+                ];
+            @endphp
+
             <div class="admin-form-wide admin-form-metrics">
                 <div class="admin-form-field">
                     <label for="capacity">Guest capacity</label>
@@ -56,8 +70,9 @@
                     @error('capacity') <small>{{ $message }}</small> @enderror
                 </div>
                 <div class="admin-form-field">
-                    <label for="price">Price per {{ $definition['price_unit'] }} (₱)</label>
-                    <input id="price" type="number" name="price" value="{{ old('price', $item?->price) }}" min="0.01" step="0.01" placeholder="e.g. 3500" required>
+                    <label for="daily_rate">Daily rate (₱ / day)</label>
+                    <input id="daily_rate" type="number" name="daily_rate" value="{{ old('daily_rate', old('price', $item ? $defaultRules['daily_rate'] : '')) }}" min="0.01" step="0.01" placeholder="e.g. 3500" required>
+                    @error('daily_rate') <small>{{ $message }}</small> @enderror
                     @error('price') <small>{{ $message }}</small> @enderror
                 </div>
                 <div class="admin-form-field">
@@ -67,6 +82,58 @@
                         <option value="maintenance" @selected(old('status', $item?->status) === 'maintenance')>Maintenance</option>
                     </select>
                     @error('status') <small>{{ $message }}</small> @enderror
+                </div>
+            </div>
+
+            <div class="admin-form-wide admin-pricing-rules-box">
+                <span class="admin-panel-eyebrow">FLEXIBLE STAY PRICING &amp; DURATION RULES</span>
+                <div class="admin-form-metrics">
+                    <div class="admin-form-field">
+                        <label for="hourly_rate">Hourly rate (₱ / hour)</label>
+                        <input id="hourly_rate" type="number" name="hourly_rate" value="{{ old('hourly_rate', $defaultRules['hourly_rate']) }}" min="0.01" step="0.01" placeholder="Auto fair profit (~daily/15)">
+                        <small class="admin-form-hint">Must not exceed daily rate; leave blank for fair default.</small>
+                        @error('hourly_rate') <small>{{ $message }}</small> @enderror
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="overnight_rate">Optional overnight rate (₱ / 1 day)</label>
+                        <input id="overnight_rate" type="number" name="overnight_rate" value="{{ old('overnight_rate', $defaultRules['overnight_rate']) }}" min="0.01" step="0.01" placeholder="Optional">
+                        @error('overnight_rate') <small>{{ $message }}</small> @enderror
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="additional_charge">Additional charges (₱)</label>
+                        <input id="additional_charge" type="number" name="additional_charge" value="{{ old('additional_charge', $defaultRules['additional_charge']) }}" min="0" step="0.01" placeholder="0.00">
+                        @error('additional_charge') <small>{{ $message }}</small> @enderror
+                    </div>
+                </div>
+                <div class="admin-form-metrics">
+                    <div class="admin-form-field">
+                        <label for="min_hours">Min hourly stay (hrs)</label>
+                        <input id="min_hours" type="number" name="min_hours" value="{{ old('min_hours', $defaultRules['min_hours']) }}" min="1" max="720" required>
+                        @error('min_hours') <small>{{ $message }}</small> @enderror
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="max_hours">Max hourly stay (hrs)</label>
+                        <input id="max_hours" type="number" name="max_hours" value="{{ old('max_hours', $defaultRules['max_hours']) }}" min="1" max="720" required>
+                        @error('max_hours') <small>{{ $message }}</small> @enderror
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="min_days">Min daily stay (days)</label>
+                        <input id="min_days" type="number" name="min_days" value="{{ old('min_days', $defaultRules['min_days']) }}" min="1" max="365" required>
+                        @error('min_days') <small>{{ $message }}</small> @enderror
+                    </div>
+                </div>
+                <div class="admin-form-metrics">
+                    <div class="admin-form-field">
+                        <label for="max_days">Max daily stay (days)</label>
+                        <input id="max_days" type="number" name="max_days" value="{{ old('max_days', $defaultRules['max_days']) }}" min="1" max="365" required>
+                        @error('max_days') <small>{{ $message }}</small> @enderror
+                    </div>
+                    <div class="admin-form-field">
+                        <label for="cleaning_buffer_minutes">Cleaning / prep buffer (mins)</label>
+                        <input id="cleaning_buffer_minutes" type="number" name="cleaning_buffer_minutes" value="{{ old('cleaning_buffer_minutes', $defaultRules['cleaning_buffer_minutes']) }}" min="0" max="1440">
+                        @error('cleaning_buffer_minutes') <small>{{ $message }}</small> @enderror
+                    </div>
+                    <div class="admin-form-field"></div>
                 </div>
             </div>
 

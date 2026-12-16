@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\BookingAvailabilityCalendar;
+use App\Support\BookingMonitoring;
 use App\Support\ResortInventory;
 use App\Support\SiteVideo;
 use Illuminate\Http\JsonResponse;
@@ -16,12 +18,39 @@ class AdminDashboardController extends Controller
 
     public function index(Request $request): View
     {
-        return view('admin.dashboard', $this->buildDashboardPayload($request));
+        $payload = $this->buildDashboardPayload($request);
+        $payload['calendar'] = BookingAvailabilityCalendar::build($request->only([
+            'view',
+            'date',
+            'category',
+            'status',
+            'facility',
+            'q',
+        ]));
+
+        return view('admin.dashboard', $payload);
     }
 
     public function analytics(Request $request): JsonResponse
     {
         return response()->json($this->buildDashboardPayload($request));
+    }
+
+    public function monitoringFeed(): JsonResponse
+    {
+        return response()->json(BookingMonitoring::snapshot());
+    }
+
+    public function calendarAvailability(Request $request): JsonResponse
+    {
+        return response()->json(BookingAvailabilityCalendar::build($request->only([
+            'view',
+            'date',
+            'category',
+            'status',
+            'facility',
+            'q',
+        ])));
     }
 
     private function buildDashboardPayload(Request $request): array
@@ -85,7 +114,7 @@ class AdminDashboardController extends Controller
 
         $completedTransactions = DB::table('bookings')
             ->whereBetween('created_at', [$dbStart, $dbEnd])
-            ->whereIn('status', ['approved', 'checked_out'])
+            ->whereIn('status', ['approved', 'expired', 'checked_out'])
             ->count();
 
         $pendingBookingsCount = DB::table('bookings')
@@ -95,7 +124,7 @@ class AdminDashboardController extends Controller
 
         $approvedBookingsCount = DB::table('bookings')
             ->whereBetween('created_at', [$dbStart, $dbEnd])
-            ->where('status', 'approved')
+            ->whereIn('status', ['approved', 'expired'])
             ->count();
 
         $checkedOutCount = DB::table('bookings')
@@ -158,6 +187,7 @@ class AdminDashboardController extends Controller
         $topListings = $this->topBookedListings($dbStart, $dbEnd);
         $recentCheckOuts = $this->recentCheckOuts($dbStart, $dbEnd);
         $recentChats = $this->recentCustomerMessages($dbStart, $dbEnd);
+        $monitoring = BookingMonitoring::snapshot();
         $promoVideo = SiteVideo::current();
 
         return [
@@ -207,6 +237,7 @@ class AdminDashboardController extends Controller
             'topListings' => $topListings,
             'recentCheckOuts' => $recentCheckOuts,
             'recentChats' => $recentChats,
+            'monitoring' => $monitoring,
             'promoVideo' => $promoVideo,
         ];
     }

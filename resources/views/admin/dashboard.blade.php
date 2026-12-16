@@ -127,6 +127,286 @@
         </a>
     </section>
 
+    <section
+        id="live-booking-monitoring"
+        class="admin-dashboard-card admin-panel monitoring-section"
+        aria-label="Real-Time Customer Booking Monitoring"
+        data-monitoring-root
+        data-monitoring-role="admin"
+        data-monitoring-feed-url="{{ route('admin.monitoring.feed') }}"
+        data-csrf-token="{{ csrf_token() }}"
+    >
+        <div class="admin-panel-header monitoring-section-head">
+            <div>
+                <span class="admin-panel-eyebrow">LIVE STAY &amp; EVENT MONITOR</span>
+                <h2>Active customer monitoring</h2>
+            </div>
+            <div class="monitoring-summary-pills" aria-label="Live monitoring status counts">
+                <span class="monitoring-pill is-ongoing"><i aria-hidden="true"></i> Ongoing: <strong data-monitoring-count="ongoing">{{ $monitoring['summary']['ongoing'] }}</strong></span>
+                <span class="monitoring-pill is-almost_finished"><i aria-hidden="true"></i> Almost Finished: <strong data-monitoring-count="almost_finished">{{ $monitoring['summary']['almost_finished'] }}</strong></span>
+                <span class="monitoring-pill is-expired"><i aria-hidden="true"></i> Time Expired: <strong data-monitoring-count="expired">{{ $monitoring['summary']['expired'] }}</strong></span>
+            </div>
+        </div>
+
+        <div class="monitoring-alerts" data-monitoring-alerts @if (empty($monitoring['alerts'])) hidden @endif></div>
+
+        <div class="monitoring-arrivals-strip" data-monitoring-arrivals @if (empty($monitoring['awaiting_checkin'])) hidden @endif></div>
+
+        <div class="monitoring-grid" data-monitoring-grid>
+            @if (empty($monitoring['items']))
+                <div class="monitoring-empty-state">
+                    <strong>No active approved bookings right now</strong>
+                    <p>Approved bookings automatically appear here when their scheduled check-in or event start time arrives.</p>
+                </div>
+            @endif
+        </div>
+
+        <script type="application/json" data-monitoring-initial>@json($monitoring)</script>
+    </section>
+
+    <div class="checkout-confirm-modal" id="monitoring-booking-modal" role="dialog" aria-modal="true" aria-labelledby="monitoring-modal-title" hidden>
+        <div class="checkout-confirm-backdrop" data-monitoring-modal-close></div>
+        <div class="checkout-confirm-dialog monitoring-detail-dialog">
+            <div class="monitoring-modal-head">
+                <div>
+                    <span class="checkout-confirm-eyebrow" data-modal-field="reference">BK-00000</span>
+                    <h2 id="monitoring-modal-title" data-modal-field="unit">Booking Details</h2>
+                </div>
+                <span class="monitoring-status-badge" data-modal-field="status">Ongoing</span>
+            </div>
+            <dl class="monitoring-detail-list">
+                <div><dt>Customer</dt><dd data-modal-field="customer">-</dd></div>
+                <div><dt>Contact</dt><dd data-modal-field="contact">-</dd></div>
+                <div><dt>Unit &amp; Guests</dt><dd data-modal-field="unit_details">-</dd></div>
+                <div><dt>Schedule</dt><dd data-modal-field="schedule">-</dd></div>
+                <div><dt>Total Price</dt><dd data-modal-field="total">₱0.00</dd></div>
+                <div><dt>Payment</dt><dd data-modal-field="payment">-</dd></div>
+            </dl>
+            <div class="monitoring-modal-actions">
+                <a class="admin-form-cancel" href="#" target="_blank" rel="noopener" data-modal-proof-link hidden>Payment Proof</a>
+                <a class="admin-form-cancel" href="#" data-modal-profile-link>View Profile</a>
+                <a class="admin-form-cancel" href="#" data-modal-contact-link>Contact Customer</a>
+                <button class="checkout-confirm-cancel" type="button" data-monitoring-modal-close>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <section
+        id="booking-availability-calendar"
+        class="admin-dashboard-card admin-panel avail-cal-section"
+        aria-label="Real-Time Booking Availability Calendar"
+        data-avail-cal-root
+        data-cal-url="{{ route('admin.calendar.availability') }}"
+        data-csrf-token="{{ csrf_token() }}"
+    >
+        <div class="admin-panel-header avail-cal-header">
+            <div>
+                <span class="admin-panel-eyebrow">REAL-TIME AVAILABILITY</span>
+                <h2>Booking availability calendar</h2>
+            </div>
+            <div class="avail-cal-views" role="tablist" aria-label="Calendar view mode">
+                @foreach (['day' => 'Day', 'week' => 'Week', 'month' => 'Month'] as $viewKey => $viewLabel)
+                    <button
+                        type="button"
+                        role="tab"
+                        class="avail-view-tab {{ $calendar['view'] === $viewKey ? 'is-active' : '' }}"
+                        aria-selected="{{ $calendar['view'] === $viewKey ? 'true' : 'false' }}"
+                        data-avail-view="{{ $viewKey }}"
+                    >{{ $viewLabel }}</button>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="avail-summary-grid" aria-label="Calendar availability summary">
+            <div class="avail-summary-card">
+                <span>Total Bookings</span>
+                <strong data-cal-sum="total_bookings">{{ $calendar['summary']['total_bookings'] }}</strong>
+            </div>
+            <div class="avail-summary-card is-available">
+                <span>Available Facilities</span>
+                <strong data-cal-sum="available_facilities">{{ $calendar['summary']['available_facilities'] }}</strong>
+            </div>
+            <div class="avail-summary-card is-reserved">
+                <span>Reserved Facilities</span>
+                <strong data-cal-sum="reserved_facilities">{{ $calendar['summary']['reserved_facilities'] }}</strong>
+            </div>
+            <div class="avail-summary-card is-pending">
+                <span>Pending Reservations</span>
+                <strong data-cal-sum="pending_reservations">{{ $calendar['summary']['pending_reservations'] }}</strong>
+            </div>
+            <div class="avail-summary-card is-occupied">
+                <span>Currently Occupied</span>
+                <strong data-cal-sum="occupied_facilities">{{ $calendar['summary']['occupied_facilities'] }}</strong>
+            </div>
+        </div>
+
+        <div class="avail-toolbar">
+            <div class="avail-categories" role="tablist" aria-label="Filter calendar by category">
+                @foreach ([
+                    'all' => 'All Bookings',
+                    'rooms' => 'Room Bookings',
+                    'cottages' => 'Cottage Bookings',
+                    'events' => 'Event Bookings',
+                ] as $catKey => $catLabel)
+                    <button
+                        type="button"
+                        role="tab"
+                        class="avail-cat-tab {{ $calendar['filters']['category'] === $catKey ? 'is-active' : '' }}"
+                        aria-selected="{{ $calendar['filters']['category'] === $catKey ? 'true' : 'false' }}"
+                        data-avail-cat="{{ $catKey }}"
+                    >{{ $catLabel }}</button>
+                @endforeach
+            </div>
+
+            <div class="avail-nav-controls">
+                <button type="button" class="avail-nav-btn" data-avail-nav="prev" aria-label="Previous calendar period">&larr; Prev</button>
+                <input
+                    type="date"
+                    class="avail-filter-input avail-date-picker"
+                    value="{{ $calendar['date'] }}"
+                    aria-label="Filter calendar by specific date"
+                    data-avail-date-input
+                >
+                <button type="button" class="avail-nav-btn" data-avail-nav="next" aria-label="Next calendar period">Next &rarr;</button>
+                <button type="button" class="avail-nav-btn" data-avail-today="{{ $calendar['today'] }}">Today</button>
+            </div>
+        </div>
+
+        <div class="avail-filters-row">
+            <div class="avail-search-wrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input
+                    type="search"
+                    class="avail-filter-input"
+                    value="{{ $calendar['filters']['q'] }}"
+                    placeholder="Search customer name or booking ref (BK-...)..."
+                    aria-label="Search bookings by customer name or reference"
+                    data-avail-search
+                >
+            </div>
+
+            <select class="avail-filter-input" aria-label="Filter by booking status" data-avail-status-select>
+                <option value="all" @selected($calendar['filters']['status'] === 'all')>All Statuses</option>
+                <option value="approved" @selected($calendar['filters']['status'] === 'approved')>Confirmed / Approved</option>
+                <option value="pending" @selected($calendar['filters']['status'] === 'pending')>Pending Approval</option>
+                <option value="occupied" @selected($calendar['filters']['status'] === 'occupied')>Currently Occupied</option>
+                <option value="checked_out" @selected($calendar['filters']['status'] === 'checked_out')>Completed / Checked Out</option>
+                <option value="cancelled" @selected($calendar['filters']['status'] === 'cancelled')>Cancelled</option>
+            </select>
+
+            <select class="avail-filter-input" aria-label="Filter by facility" data-avail-facility-select>
+                <option value="all">All Facilities</option>
+                @foreach ($calendar['facilities'] as $fac)
+                    <option value="{{ $fac['key'] }}" @selected($calendar['filters']['facility'] === $fac['key'])>
+                        {{ $fac['category_label'] }}: {{ $fac['name'] }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="avail-status-bar">
+            <strong class="avail-range-label" data-avail-range-label>{{ $calendar['range_label'] }}</strong>
+            <div class="avail-legend" aria-label="Booking status color legend">
+                <span class="avail-legend-item is-approved"><i aria-hidden="true"></i> Confirmed</span>
+                <span class="avail-legend-item is-pending"><i aria-hidden="true"></i> Pending</span>
+                <span class="avail-legend-item is-occupied"><i aria-hidden="true"></i> Occupied</span>
+                <span class="avail-legend-item is-cancelled"><i aria-hidden="true"></i> Cancelled</span>
+                <span class="avail-legend-item is-checked_out"><i aria-hidden="true"></i> Checked Out</span>
+            </div>
+        </div>
+
+        <div class="avail-calendar-surface" data-avail-canvas></div>
+
+        <section class="avail-facilities-panel" aria-label="Real-time facility availability">
+            <div class="avail-facilities-head">
+                <strong>Facility availability &amp; slots</strong>
+                <small data-avail-facility-date>For {{ \Illuminate\Support\Carbon::parse($calendar['date'])->format('M j, Y') }}</small>
+            </div>
+            <div class="avail-facilities-grid" data-avail-facilities-grid></div>
+        </section>
+
+        <script type="application/json" data-avail-cal-initial>@json($calendar)</script>
+    </section>
+
+    <div class="checkout-confirm-modal" id="cal-event-modal" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title" hidden>
+        <div class="checkout-confirm-backdrop" data-cal-modal-close></div>
+        <div class="checkout-confirm-dialog avail-event-dialog">
+            <div class="avail-modal-head">
+                <div class="avail-modal-person">
+                    <span class="monitoring-avatar" data-cal-modal-avatar>G</span>
+                    <div>
+                        <span class="checkout-confirm-eyebrow" data-cal-modal-field="reference">BK-00000</span>
+                        <h2 id="cal-modal-title" data-cal-modal-field="customer_name">Customer</h2>
+                        <small data-cal-modal-field="contact"></small>
+                    </div>
+                </div>
+                <span class="avail-status-pill" data-cal-modal-status>Confirmed</span>
+            </div>
+
+            <div class="avail-modal-feedback" data-cal-modal-feedback hidden></div>
+
+            <dl class="monitoring-detail-list">
+                <div><dt>Category</dt><dd data-cal-modal-field="category_label">-</dd></div>
+                <div><dt>Reserved Facility</dt><dd data-cal-modal-field="facility_name">-</dd></div>
+                <div><dt>Stay Duration</dt><dd data-cal-modal-field="duration_label">-</dd></div>
+                <div><dt>Booking Date</dt><dd data-cal-modal-field="booking_date">-</dd></div>
+                <div><dt>Check-In / Start</dt><dd data-cal-modal-field="starts_at_label">-</dd></div>
+                <div><dt>Expected Checkout</dt><dd data-cal-modal-field="ends_at_label">-</dd></div>
+                <div><dt>Arrival Check-In</dt><dd data-cal-modal-field="checkin_state">-</dd></div>
+                <div><dt>Guests</dt><dd data-cal-modal-field="guests">-</dd></div>
+                <div><dt>Payment Status</dt><dd data-cal-modal-field="payment_status">-</dd></div>
+                <div><dt>Total Price</dt><dd data-cal-modal-field="total_price">₱0.00</dd></div>
+            </dl>
+
+            <form class="avail-edit-form" data-cal-edit-form hidden>
+                <div class="avail-edit-grid">
+                    <div class="avail-edit-field avail-edit-wide">
+                        <label for="cal-edit-facility">Facility</label>
+                        <select id="cal-edit-facility" name="facility" required data-cal-edit-facility></select>
+                    </div>
+                    <div class="avail-edit-field" data-cal-edit-stay-wrap>
+                        <label for="cal-edit-checkin">Check-in date</label>
+                        <input id="cal-edit-checkin" type="date" name="check_in" data-cal-edit-checkin>
+                    </div>
+                    <div class="avail-edit-field" data-cal-edit-stay-wrap>
+                        <label for="cal-edit-checkout">Check-out date</label>
+                        <input id="cal-edit-checkout" type="date" name="check_out" data-cal-edit-checkout>
+                    </div>
+                    <div class="avail-edit-field" data-cal-edit-event-wrap hidden>
+                        <label for="cal-edit-eventdate">Event date</label>
+                        <input id="cal-edit-eventdate" type="date" name="event_date" data-cal-edit-eventdate>
+                    </div>
+                    <div class="avail-edit-field" data-cal-edit-event-wrap hidden>
+                        <label for="cal-edit-starttime">Start time</label>
+                        <input id="cal-edit-starttime" type="time" name="start_time" data-cal-edit-starttime>
+                    </div>
+                    <div class="avail-edit-field" data-cal-edit-event-wrap hidden>
+                        <label for="cal-edit-endtime">End time</label>
+                        <input id="cal-edit-endtime" type="time" name="end_time" data-cal-edit-endtime>
+                    </div>
+                    <div class="avail-edit-field">
+                        <label for="cal-edit-guests">Guests</label>
+                        <input id="cal-edit-guests" type="number" name="guests" min="1" max="10000" required data-cal-edit-guests>
+                    </div>
+                </div>
+                <div class="avail-edit-actions">
+                    <button type="button" class="admin-form-cancel" data-cal-edit-cancel>Back</button>
+                    <button type="submit" class="avail-btn-approve" data-cal-edit-save>Save Reservation</button>
+                </div>
+            </form>
+
+            <div class="avail-modal-actions" data-cal-modal-actions>
+                <a class="admin-form-cancel" href="#" data-cal-action-view>View Booking Details</a>
+                <button type="button" class="avail-btn-approve" data-cal-action-approve hidden>Approve Booking</button>
+                <button type="button" class="avail-btn-approve" data-cal-action-checkin hidden>Confirm Arrival (Check In)</button>
+                <button type="button" class="avail-btn-reject" data-cal-action-reject hidden>Reject Booking</button>
+                <button type="button" class="admin-form-cancel" data-cal-action-edit hidden>Edit Reservation</button>
+                <button type="button" class="avail-btn-reject" data-cal-action-cancel hidden>Cancel Booking</button>
+                <button type="button" class="admin-form-cancel" data-cal-modal-close>Close</button>
+            </div>
+        </div>
+    </div>
+
     <section class="admin-dashboard-card admin-panel admin-dynamic-chart-panel" aria-label="Selected period breakdown chart">
         <div class="admin-panel-header">
             <div>
@@ -477,4 +757,6 @@
     @endif
 </main>
 <script src="{{ asset('js/admin-dashboard-filter.js').'?v='.filemtime(public_path('js/admin-dashboard-filter.js')) }}" defer></script>
+<script src="{{ asset('js/booking-monitoring.js').'?v='.filemtime(public_path('js/booking-monitoring.js')) }}" defer></script>
+<script src="{{ asset('js/booking-availability-calendar.js').'?v='.filemtime(public_path('js/booking-availability-calendar.js')) }}" defer></script>
 @endsection

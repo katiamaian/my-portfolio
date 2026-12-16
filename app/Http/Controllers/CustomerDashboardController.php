@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\BookingMonitoring;
 use App\Support\ResortInventory;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -29,8 +31,10 @@ class CustomerDashboardController extends Controller
 
         $approvedBookings = DB::table('bookings')
             ->where('user_id', $user->id)
-            ->where('status', 'approved')
+            ->whereIn('status', ['approved', 'expired'])
             ->count();
+
+        $monitoring = BookingMonitoring::snapshot($user->id);
 
         $unreadReplies = DB::table('chat_messages')
             ->where('customer_id', $user->id)
@@ -51,6 +55,14 @@ class CustomerDashboardController extends Controller
                 'bookings.check_in',
                 'bookings.check_out',
                 'bookings.event_date',
+                'bookings.start_time',
+                'bookings.end_time',
+                'bookings.duration_type',
+                'bookings.duration_value',
+                'bookings.use_overnight_rate',
+                'bookings.scheduled_start_at',
+                'bookings.scheduled_end_at',
+                'bookings.checked_in_at',
                 'bookings.total_price',
                 'bookings.status',
                 'bookings.payment_status',
@@ -93,6 +105,14 @@ class CustomerDashboardController extends Controller
             ],
             'recentBookings' => $recentBookings,
             'featuredPicks' => $featuredPicks,
+            'monitoring' => $monitoring,
         ]);
+    }
+
+    public function monitoringFeed(Request $request): JsonResponse
+    {
+        abort_if($request->user()->isAdmin(), 404);
+
+        return response()->json(BookingMonitoring::snapshot($request->user()->id));
     }
 }

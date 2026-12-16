@@ -17,8 +17,8 @@
     @if (session('status'))
         <p class="booking-history-notice is-success" role="status">{{ session('status') }}</p>
     @endif
-    @if ($errors->has('checkout'))
-        <p class="booking-history-notice is-error" role="alert">{{ $errors->first('checkout') }}</p>
+    @if ($errors->any())
+        <p class="booking-history-notice is-error" role="alert">{{ $errors->first() }}</p>
     @endif
 
     @php
@@ -180,33 +180,46 @@
             $hasSubmittedPaymentProof = $booking->payment_status === 'pending_verification'
                 && $booking->payment_reference
                 && $booking->payment_proof_path;
+            [$schedStart, $schedEnd] = \App\Support\BookingMonitoring::resolveSchedule($booking);
+            $durationLabel = \App\Support\StayDurationCalculator::formatDurationLabel($booking);
+            $tz = \App\Support\BookingMonitoring::DISPLAY_TIMEZONE;
         @endphp
         <article class="booking-history-card">
             <div class="booking-history-card-top">
                 <div>
-                    <span class="booking-history-kind">{{ $categoryLabel }} request #{{ $booking->id }}</span>
+                    <span class="booking-history-kind">{{ $categoryLabel }} request #{{ $booking->id }} · {{ $durationLabel }}</span>
                     <h2>{{ $booking->item_name }}</h2>
                 </div>
-                <span class="booking-history-status is-{{ $booking->status }}">{{ ucfirst(str_replace('_', ' ', $booking->status)) }}</span>
+                <span class="booking-history-status is-{{ $booking->status }}">
+                    @if ($booking->status === 'approved' && ! empty($booking->scheduled_start_at) && empty($booking->checked_in_at))
+                        Approved · Awaiting Check-In
+                    @else
+                        {{ ucfirst(str_replace('_', ' ', $booking->status)) }}
+                    @endif
+                </span>
             </div>
 
-            @if ($bookingCat === 'events')
+            @if ($bookingCat === 'events' && $booking->event_type)
                 <div class="booking-history-event-title">
                     <span>Event</span>
                     <strong>{{ $booking->event_type }}</strong>
                 </div>
-                <div class="booking-history-dates">
-                    <div><span>EVENT DATE</span><strong>{{ \Illuminate\Support\Carbon::parse($booking->event_date)->format('M j, Y') }}</strong></div>
-                    <div><span>TIME</span><strong>{{ substr($booking->start_time, 0, 5) }}–{{ substr($booking->end_time, 0, 5) }}</strong></div>
-                    <div class="booking-history-guests"><span>GUESTS</span><strong>{{ $booking->guests }}</strong></div>
-                </div>
-            @else
-                <div class="booking-history-dates">
-                    <div><span>CHECK-IN</span><strong>{{ \Illuminate\Support\Carbon::parse($booking->check_in)->format('M j, Y') }}</strong></div>
-                    <div><span>CHECK-OUT</span><strong>{{ \Illuminate\Support\Carbon::parse($booking->check_out)->format('M j, Y') }}</strong></div>
-                    <div class="booking-history-guests"><span>GUESTS</span><strong>{{ $booking->guests }}</strong></div>
-                </div>
             @endif
+            <div class="booking-history-dates">
+                <div>
+                    <span>CHECK-IN</span>
+                    <strong>{{ $schedStart ? $schedStart->format('M j, Y g:i A') : '—' }}</strong>
+                </div>
+                <div>
+                    <span>EXPECTED CHECKOUT</span>
+                    <strong>{{ $schedEnd ? $schedEnd->format('M j, Y g:i A') : '—' }}</strong>
+                </div>
+                <div>
+                    <span>DURATION</span>
+                    <strong>{{ $durationLabel }}</strong>
+                </div>
+                <div class="booking-history-guests"><span>GUESTS</span><strong>{{ $booking->guests }}</strong></div>
+            </div>
 
             <div class="booking-history-card-bottom">
                 <div class="booking-history-amounts">
@@ -218,7 +231,7 @@
                     <strong>{{ $hasSubmittedPaymentProof ? 'Awaiting review' : '₱'.number_format((float) $booking->amount_paid, 2) }}</strong>
                 </div>
                 <div class="booking-history-actions">
-                    @if ($booking->status === 'approved' && $booking->cancellation_status !== 'pending')
+                    @if (in_array($booking->status, ['approved', 'expired'], true) && $booking->cancellation_status !== 'pending' && $booking->checked_out_at === null)
                         <form method="POST" action="{{ route('bookings.check-out', ['booking' => $booking->id]) }}" data-checkout-form data-checkout-item="{{ $booking->item_name ?? 'this booking' }}">
                             @csrf
                             <button class="booking-checkout-btn" type="submit">Check Out</button>
@@ -228,14 +241,40 @@
                 </div>
             </div>
 
+            @if (! empty($booking->checked_in_at) && $booking->status !== 'checked_out')
+                <p class="booking-history-notice is-success">Checked in on {{ \Illuminate\Support\Carbon::parse($booking->checked_in_at, 'UTC')->setTimezone($tz)->format('M j, Y g:i A') }}. Live countdown active on your Dashboard.</p>
+            @endif
+
             @if ($booking->status === 'checked_out' && $booking->checked_out_at)
-                <p class="booking-history-notice is-success">Checked out on {{ \Illuminate\Support\Carbon::parse($booking->checked_out_at)->format('M j, Y g:i A') }}.</p>
+                <p class="booking-history-notice is-success">Checked out on {{ \Illuminate\Support\Carbon::parse($booking->checked_out_at, 'UTC')->setTimezone($tz)->format('M j, Y g:i A') }}.</p>
             @endif
 
             @if ($booking->status === 'pending' && $hasSubmittedPaymentProof)
-                <p class="booking-history-notice">Your payment screenshot and reference are awaiting resort staff verification.</p>
+                <p class="booking-history-notice">Your payment screenshot and reference are awaiting admin verification.</p>
             @elseif ($booking->status === 'pending' && (float) $booking->amount_paid < (float) $booking->total_price)
-                <p class="booking-history-notice">Full payment of ₱{{ number_format(max(0, (float) $booking->total_price - (float) $booking->amount_paid), 2) }} is required before resort staff can approve this booking. Please pay the resort directly; this website does not process payments.</p>
+                <p class="booking-history-notice">Full payment of ₱{{ number_format(max(0, (float) $booking->total_price - (float) $booking->amount_paid), 2) }} is required before admin can approve this booking.</p>
+            @endif
+
+            @if ($booking->pending_extension)
+                @php
+                    $extEnd = \Illuminate\Support\Carbon::parse($booking->pending_extension->requested_end_at, 'UTC')->setTimezone($tz);
+                @endphp
+                <p class="booking-history-notice">Extension request pending approval: +{{ $booking->pending_extension->duration_value }} {{ $booking->pending_extension->duration_type === 'hourly' ? 'hr(s)' : 'day(s)' }} (New checkout {{ $extEnd->format('M j, Y g:i A') }} · +₱{{ number_format((float) $booking->pending_extension->additional_price, 2) }}).</p>
+            @elseif (in_array($booking->status, ['approved', 'expired'], true) && $booking->checked_out_at === null && $booking->cancellation_status !== 'pending')
+                <form class="booking-extension-inline-form" method="POST" action="{{ route('bookings.extend', ['booking' => $booking->id]) }}" data-inline-extend-form data-extend-check-url="{{ route('bookings.extend.check', ['booking' => $booking->id]) }}">
+                    @csrf
+                    <label>Need more time? Request a stay extension</label>
+                    <div class="booking-extension-row">
+                        <select name="duration_type" required>
+                            <option value="hourly">Extra Hours</option>
+                            <option value="daily">Extra Days</option>
+                        </select>
+                        <input type="number" name="duration_value" min="1" max="365" value="2" required aria-label="Extension duration">
+                        <input type="text" name="reason" maxlength="200" placeholder="Optional note / payment ref">
+                        <button class="booking-checkout-btn is-extend" type="submit">Request Extension</button>
+                    </div>
+                    <small class="booking-extend-feedback" data-extend-feedback></small>
+                </form>
             @endif
 
             @if ($booking->cancellation_status === 'pending')

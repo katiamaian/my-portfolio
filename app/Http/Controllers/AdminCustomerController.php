@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\BookingPaymentSummary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -50,12 +51,51 @@ class AdminCustomerController extends Controller
         ]);
     }
 
-    public function show(int $customer): View
+    public function show(Request $request, int $customer): View
     {
+        $customerRecord = User::query()
+            ->where('role', 'customer')
+            ->findOrFail($customer);
+
+        $historyFilter = (string) $request->query('history', 'all');
+        if (! \in_array($historyFilter, ['all', 'active', 'completed', 'cancelled'], true)) {
+            $historyFilter = 'all';
+        }
+
+        $allBookings = DB::table('bookings')
+            ->leftJoin('rooms', 'bookings.room_id', '=', 'rooms.id')
+            ->leftJoin('cottages', 'bookings.cottage_id', '=', 'cottages.id')
+            ->leftJoin('event_halls', 'bookings.event_hall_id', '=', 'event_halls.id')
+            ->where('bookings.user_id', $customerRecord->id)
+            ->select(
+                'bookings.*',
+                DB::raw("CASE WHEN bookings.room_id IS NOT NULL THEN 'Room' WHEN bookings.cottage_id IS NOT NULL THEN 'Cottage' ELSE 'Event' END AS category_label"),
+                DB::raw('COALESCE(rooms.room_name, cottages.cottage_name, event_halls.hall_name) AS item_name')
+            )
+            ->selectSub(BookingPaymentSummary::paidAmountSubquery(), 'amount_paid')
+            ->orderByDesc('bookings.created_at')
+            ->get();
+
+        $summary = [
+            'all' => $allBookings->count(),
+            'active' => $allBookings->whereIn('status', ['pending', 'approved', 'expired'])->count(),
+            'completed' => $allBookings->where('status', 'checked_out')->count(),
+            'cancelled' => $allBookings->whereIn('status', ['cancelled', 'rejected'])->count(),
+            'total_spent' => (float) $allBookings->whereIn('status', ['approved', 'expired', 'checked_out'])->sum('amount_paid'),
+        ];
+
+        $filteredBookings = match ($historyFilter) {
+            'active' => $allBookings->whereIn('status', ['pending', 'approved', 'expired'])->values(),
+            'completed' => $allBookings->where('status', 'checked_out')->values(),
+            'cancelled' => $allBookings->whereIn('status', ['cancelled', 'rejected'])->values(),
+            default => $allBookings,
+        };
+
         return view('admin.customers.show', [
-            'customer' => User::query()
-                ->where('role', 'customer')
-                ->findOrFail($customer),
+            'customer' => $customerRecord,
+            'bookings' => $filteredBookings,
+            'historyFilter' => $historyFilter,
+            'historySummary' => $summary,
         ]);
     }
 }

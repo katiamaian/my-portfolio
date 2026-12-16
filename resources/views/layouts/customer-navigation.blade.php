@@ -28,7 +28,9 @@
         )
         ->orderByDesc('bookings.updated_at')
         ->first();
-    $customerNotificationCount = $customerUnreadCount + $bookingNotificationCount;
+    $customerMonitoringSnapshot = \App\Support\BookingMonitoring::snapshot(auth()->id());
+    $customerMonitoringAlerts = $customerMonitoringSnapshot['alerts'];
+    $customerNotificationCount = $customerUnreadCount + $bookingNotificationCount + count($customerMonitoringAlerts);
 @endphp
 
 <header class="top-account-bar" aria-label="Customer account header">
@@ -49,6 +51,10 @@
             </summary>
             <div class="top-notification-dropdown">
                 <strong>Notifications</strong>
+                @foreach (array_slice($customerMonitoringAlerts, 0, 2) as $cAlert)
+                    <p>{{ $cAlert['title'] }}</p>
+                    <a href="{{ route('dashboard') }}#customer-live-monitoring">View active timer</a>
+                @endforeach
                 @if ($bookingNotificationCount > 0)
                     @if ($latestBookingNotification)
                         <p>Your {{ $latestBookingNotification->item_name ? $latestBookingNotification->item_name.' booking' : 'booking' }} was {{ $latestBookingNotification->status }}.</p>
@@ -59,7 +65,7 @@
                 @endif
                 @if ($customerUnreadCount > 0)
                     <p>{{ $customerUnreadCount }} unread {{ Str::plural('message', $customerUnreadCount) }} from the resort</p>
-                @elseif ($bookingNotificationCount === 0)
+                @elseif ($bookingNotificationCount === 0 && empty($customerMonitoringAlerts))
                     <p>No new notifications</p>
                 @endif
             </div>

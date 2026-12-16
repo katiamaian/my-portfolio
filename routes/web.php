@@ -72,6 +72,9 @@ Route::get('/bookings', [BookingController::class, 'index'])->middleware('auth')
 Route::get('/dashboard', [CustomerDashboardController::class, 'index'])
     ->middleware('auth')
     ->name('dashboard');
+Route::get('/dashboard/monitoring-feed', [CustomerDashboardController::class, 'monitoringFeed'])
+    ->middleware('auth')
+    ->name('dashboard.monitoring');
 Route::get('/profile', [CustomerProfileController::class, 'edit'])
     ->middleware('auth')
     ->name('profile.edit');
@@ -84,7 +87,24 @@ Route::middleware([AddAdminSecurityHeaders::class, 'auth', EnsureUserIsAdmin::cl
     ->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/dashboard/analytics', [AdminDashboardController::class, 'analytics'])->name('dashboard.analytics');
+        Route::get('/monitoring/feed', [AdminDashboardController::class, 'monitoringFeed'])->name('monitoring.feed');
+        Route::get('/calendar/availability', [AdminDashboardController::class, 'calendarAvailability'])->name('calendar.availability');
         Route::get('/bookings', [AdminBookingController::class, 'index'])->name('bookings.index');
+        Route::patch('/bookings/{booking}', [AdminBookingController::class, 'updateReservation'])
+            ->whereNumber('booking')
+            ->name('bookings.update');
+        Route::post('/bookings/{booking}/cancel', [AdminBookingController::class, 'cancel'])
+            ->whereNumber('booking')
+            ->name('bookings.cancel');
+        Route::post('/bookings/{booking}/check-in', [AdminBookingController::class, 'checkIn'])
+            ->whereNumber('booking')
+            ->name('bookings.check-in');
+        Route::post('/bookings/{booking}/check-out', [AdminBookingController::class, 'checkOut'])
+            ->whereNumber('booking')
+            ->name('bookings.check-out');
+        Route::post('/booking-extensions/{extension}/review', [AdminBookingController::class, 'reviewExtension'])
+            ->whereNumber('extension')
+            ->name('extensions.review');
         Route::patch('/bookings/{booking}/status', [AdminBookingController::class, 'updateStatus'])
             ->whereNumber('booking')
             ->name('bookings.status');
@@ -152,10 +172,21 @@ Route::post('/bookings/{booking}/refund-request', [CustomerRefundController::cla
     ->middleware('auth')
     ->whereNumber('booking')
     ->name('bookings.refund-request');
+Route::post('/bookings/{booking}/extend', [BookingController::class, 'requestExtension'])
+    ->middleware('auth')
+    ->whereNumber('booking')
+    ->name('bookings.extend');
+Route::get('/bookings/{booking}/extend/check', [BookingController::class, 'checkExtension'])
+    ->middleware('auth')
+    ->whereNumber('booking')
+    ->name('bookings.extend.check');
 Route::post('/bookings/{booking}/check-out', [BookingController::class, 'checkOut'])
     ->middleware('auth')
     ->whereNumber('booking')
     ->name('bookings.check-out');
+Route::get('/book/availability-check', [BookingController::class, 'availabilityCheck'])
+    ->middleware('auth')
+    ->name('booking.availability-check');
 Route::get('/{category}/{item}', [GuestCatalogController::class, 'show'])
     ->whereIn('category', ['rooms', 'cottages', 'events'])
     ->whereNumber('item')
