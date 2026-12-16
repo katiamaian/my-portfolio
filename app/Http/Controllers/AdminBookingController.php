@@ -313,7 +313,7 @@ class AdminBookingController extends Controller
         } else {
             $request->validate([
                 'check_in' => ['required', 'date_format:Y-m-d'],
-                'check_out' => ['required', 'date_format:Y-m-d', 'after:check_in'],
+                'check_out' => ['required', 'date_format:Y-m-d', 'after_or_equal:check_in'],
             ]);
         }
 
@@ -348,12 +348,100 @@ class AdminBookingController extends Controller
                 ]);
             }
 
-            $checkIn = $targetCategory === 'events' ? null : ($input['check_in'] ?? null);
-            $checkOut = $targetCategory === 'events' ? null : ($input['check_out'] ?? null);
-            $eventDate = $targetCategory === 'events' ? ($input['event_date'] ?? null) : null;
-            $startTime = $targetCategory === 'events' ? ($input['start_time'] ?? null) : null;
-            $endTime = $targetCategory === 'events' ? ($input['end_time'] ?? null) : null;
             $pricing = StayDurationCalculator::pricingRules($item);
+            $tz = BookingMonitoring::DISPLAY_TIMEZONE;
+            $isFlexibleRecord = ! empty($record->scheduled_start_at) && ! empty($record->scheduled_end_at);
+
+            if ($targetCategory === 'events') {
+                $eventDate = (string) $input['event_date'];
+                $startTime = (string) $input['start_time'];
+                $endTime = (string) $input['end_time'];
+                $checkIn = $isFlexibleRecord ? $eventDate : null;
+                $checkOut = $isFlexibleRecord ? $eventDate : null;
+
+                $newStarts = Carbon::parse($eventDate.' '.$startTime, $tz);
+                $newEnds = Carbon::parse($eventDate.' '.$endTime, $tz);
+                $newDurationType = 'hourly';
+                $newDurationValue = max(1, (int) ceil($newStarts->diffInMinutes($newEnds) / 60));
+                $useOvernightRate = false;
+                [$baseAmount] = StayDurationCalculator::calculateHourlyAmount(
+                    $newDurationValue,
+                    $pricing['hourly_rate'],
+                    $pricing['daily_rate']
+                );
+                $totalPrice = round($baseAmount + $pricing['additional_charge'], 2);
+                $savedStartTime = $newStarts->format('H:i:s');
+                $savedEndTime = $newEnds->format('H:i:s');
+            } else {
+                $checkIn = (string) $input['check_in'];
+                $checkOut = (string) $input['check_out'];
+                $eventDate = null;
+
+                $origDateSpanDays = null;
+                if ($isFlexibleRecord) {
+                    $origStartManila = Carbon::parse((string) $record->scheduled_start_at, 'UTC')->setTimezone($tz);
+                    $origEndManila = Carbon::parse((string) $record->scheduled_end_at, 'UTC')->setTimezone($tz);
+                    $origDateSpanDays = (int) Carbon::parse($origStartManila->toDateString())->diffInDays(Carbon::parse($origEndManila->toDateString()));
+                } else {
+                    $origStartManila = null;
+                }
+
+                $submittedSpanDays = (int) Carbon::parse($checkIn)->diffInDays(Carbon::parse($checkOut));
+                $preserveHourlyStay = $isFlexibleRecord
+                    && ($record->duration_type ?? 'daily') === 'hourly'
+                    && ($checkOut === $checkIn || $submittedSpanDays === $origDateSpanDays);
+
+                if ($preserveHourlyStay && $origStartManila !== null) {
+                    $newDurationType = 'hourly';
+                    $newDurationValue = max(1, (int) ($record->duration_value ?? 1));
+                    $newStarts = Carbon::parse($checkIn.' '.$origStartManila->format('H:i:s'), $tz);
+                    $newEnds = $newStarts->copy()->addHours($newDurationValue);
+                    $checkOut = $newEnds->toDateString();
+                    $savedStartTime = $newStarts->format('H:i:s');
+                    $savedEndTime = $newEnds->format('H:i:s');
+                    $useOvernightRate = false;
+                    [$baseAmount] = StayDurationCalculator::calculateHourlyAmount(
+                        $newDurationValue,
+                        $pricing['hourly_rate'],
+                        $pricing['daily_rate']
+                    );
+                    $totalPrice = round($baseAmount + $pricing['additional_charge'], 2);
+                } else {
+                    if ($checkOut <= $checkIn) {
+                        throw ValidationException::withMessages([
+                            'check_out' => 'The check-out date must be after the check-in date.',
+                        ]);
+                    }
+
+                    $days = max(1, $submittedSpanDays);
+                    $newDurationType = 'daily';
+                    $newDurationValue = $days;
+                    $useOvernightRate = $days === 1
+                        && (bool) ($record->use_overnight_rate ?? false)
+                        && $pricing['overnight_rate'] !== null;
+
+                    $baseAmount = $useOvernightRate
+                        ? round($pricing['overnight_rate'], 2)
+                        : round($days * $pricing['daily_rate'], 2);
+                    $totalPrice = round($baseAmount + $pricing['additional_charge'], 2);
+
+                    if ($isFlexibleRecord && $origStartManila !== null) {
+                        $timeOfDay = $origStartManila->format('H:i:s');
+                        $newStarts = Carbon::parse($checkIn.' '.$timeOfDay, $tz);
+                        $newEnds = $newStarts->copy()->addDays($days);
+                        $savedStartTime = $newStarts->format('H:i:s');
+                        $savedEndTime = $newEnds->format('H:i:s');
+                    } else {
+                        $newStarts = Carbon::parse($checkIn.' 00:00:00', $tz);
+                        $newEnds = Carbon::parse(
+                            sprintf('%s %02d:00:00', $checkOut, BookingMonitoring::DEFAULT_CHECKOUT_HOUR),
+                            $tz
+                        );
+                        $savedStartTime = null;
+                        $savedEndTime = null;
+                    }
+                }
+            }
 
             if (BookingAvailabilityCalendar::hasOverlap(
                 $targetCategory,
@@ -361,33 +449,17 @@ class AdminBookingController extends Controller
                 $checkIn,
                 $checkOut,
                 $eventDate,
-                $startTime,
-                $endTime,
+                $savedStartTime,
+                $savedEndTime,
                 $booking,
-                null,
-                null,
+                $newStarts,
+                $newEnds,
                 $pricing['cleaning_buffer_minutes']
             )) {
                 throw ValidationException::withMessages([
                     'facility' => 'This facility is already booked during the selected dates or time slots.',
                 ]);
             }
-
-            $totalPrice = $targetCategory === 'events'
-                ? round(max(1, (int) ceil(Carbon::parse($eventDate.' '.$startTime)->diffInMinutes(Carbon::parse($eventDate.' '.$endTime)) / 60)) * $pricing['hourly_rate'] + $pricing['additional_charge'], 2)
-                : round(max(1, (int) Carbon::parse($checkIn)->diffInDays(Carbon::parse($checkOut))) * $pricing['daily_rate'] + $pricing['additional_charge'], 2);
-
-            $tz = BookingMonitoring::DISPLAY_TIMEZONE;
-            $newStarts = $targetCategory === 'events'
-                ? Carbon::parse($eventDate.' '.$startTime, $tz)
-                : Carbon::parse($checkIn.' 14:00:00', $tz);
-            $newEnds = $targetCategory === 'events'
-                ? Carbon::parse($eventDate.' '.$endTime, $tz)
-                : Carbon::parse($checkOut.' 14:00:00', $tz);
-            $newDurationType = $targetCategory === 'events' ? 'hourly' : 'daily';
-            $newDurationValue = $targetCategory === 'events'
-                ? max(1, (int) ceil($newStarts->diffInMinutes($newEnds) / 60))
-                : max(1, (int) Carbon::parse($checkIn)->diffInDays(Carbon::parse($checkOut)));
 
             DB::table('bookings')
                 ->where('id', $booking)
@@ -398,13 +470,14 @@ class AdminBookingController extends Controller
                     'check_in' => $checkIn,
                     'check_out' => $checkOut,
                     'event_date' => $eventDate,
-                    'start_time' => $startTime,
-                    'end_time' => $endTime,
+                    'start_time' => $savedStartTime,
+                    'end_time' => $savedEndTime,
                     'duration_type' => $newDurationType,
                     'duration_value' => $newDurationValue,
+                    'use_overnight_rate' => $useOvernightRate,
                     'cleaning_buffer_minutes' => $pricing['cleaning_buffer_minutes'],
-                    'scheduled_start_at' => $record->scheduled_start_at ? $newStarts->copy()->utc()->toDateTimeString() : null,
-                    'scheduled_end_at' => $record->scheduled_end_at ? $newEnds->copy()->utc()->toDateTimeString() : null,
+                    'scheduled_start_at' => $isFlexibleRecord ? $newStarts->copy()->utc()->toDateTimeString() : null,
+                    'scheduled_end_at' => $isFlexibleRecord ? $newEnds->copy()->utc()->toDateTimeString() : null,
                     'guests' => (int) $input['guests'],
                     'total_price' => $totalPrice,
                     'updated_at' => now(),

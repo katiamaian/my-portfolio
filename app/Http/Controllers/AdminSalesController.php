@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\BookingMonitoring;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -34,9 +35,12 @@ class AdminSalesController extends Controller
     {
         $filters = $this->validatedFilters($request);
         $report = $this->buildReport($filters);
-        $filename = 'mitchells-park-sales-'.now()->format('Y-m-d').'.csv';
+        $displayTz = BookingMonitoring::DISPLAY_TIMEZONE;
+        $dbTz = (string) config('app.timezone', 'UTC');
+        $nowDisplay = Carbon::now($displayTz);
+        $filename = 'mitchells-park-sales-'.$nowDisplay->format('Y-m-d').'.csv';
 
-        return response()->streamDownload(function () use ($report, $filters): void {
+        return response()->streamDownload(function () use ($report, $filters, $displayTz, $dbTz, $nowDisplay): void {
             $handle = fopen('php://output', 'wb');
             if ($handle === false) {
                 return;
@@ -52,7 +56,7 @@ class AdminSalesController extends Controller
                 'Category',
                 $filters['category'] ? ucfirst($filters['category']) : 'All',
                 'Generated At',
-                now()->format('Y-m-d H:i:s'),
+                $nowDisplay->format('Y-m-d H:i:s').' ('.$displayTz.')',
             ]);
             fputcsv($handle, []);
 
@@ -77,7 +81,7 @@ class AdminSalesController extends Controller
                 fputcsv($handle, [
                     $row->id,
                     $row->booking_id,
-                    Carbon::parse($row->paid_at)->format('Y-m-d H:i'),
+                    Carbon::parse($row->paid_at, $dbTz)->setTimezone($displayTz)->format('Y-m-d H:i'),
                     $this->safeCsvCell($row->customer_name),
                     $this->safeCsvCell($row->customer_email),
                     $row->category_label,
@@ -142,6 +146,9 @@ class AdminSalesController extends Controller
      */
     private function buildReport(array $filters): array
     {
+        $displayTz = BookingMonitoring::DISPLAY_TIMEZONE;
+        $dbTz = (string) config('app.timezone', 'UTC');
+
         $refundTotals = DB::table('refund_requests')
             ->where('status', 'approved')
             ->select(
@@ -161,16 +168,27 @@ class AdminSalesController extends Controller
             ->where('payments.status', 'paid');
 
         if ($filters['from'] !== null) {
-            $query->where('payments.created_at', '>=', Carbon::parse($filters['from'])->startOfDay()->toDateTimeString());
+            $dbFrom = Carbon::parse($filters['from'], $displayTz)
+                ->startOfDay()
+                ->setTimezone($dbTz)
+                ->toDateTimeString();
+            $query->where('payments.created_at', '>=', $dbFrom);
         }
 
         if ($filters['to'] !== null) {
-            $query->where('payments.created_at', '<=', Carbon::parse($filters['to'])->endOfDay()->toDateTimeString());
+            $dbTo = Carbon::parse($filters['to'], $displayTz)
+                ->endOfDay()
+                ->setTimezone($dbTz)
+                ->toDateTimeString();
+            $query->where('payments.created_at', '<=', $dbTo);
         }
 
         if ($filters['category'] !== null) {
             $query->whereNotNull('bookings.'.self::CATEGORY_COLUMNS[$filters['category']]);
         }
+
+        $remainingRefundByBooking = [];
+        $feeAssignedForBooking = [];
 
         $records = $query->select(
             'payments.id',
@@ -186,25 +204,46 @@ class AdminSalesController extends Controller
             'users.name as customer_name',
             'users.email as customer_email',
             DB::raw('COALESCE(rooms.room_name, cottages.cottage_name, event_halls.hall_name) AS item_name'),
-            DB::raw('COALESCE(refund_totals.refunded_amount, 0) AS refunded_amount'),
-            DB::raw('COALESCE(refund_totals.inconvenience_fee, 0) AS inconvenience_fee')
+            DB::raw('COALESCE(refund_totals.refunded_amount, 0) AS booking_refunded_amount'),
+            DB::raw('COALESCE(refund_totals.inconvenience_fee, 0) AS booking_inconvenience_fee')
         )
             ->orderByDesc('payments.created_at')
             ->orderByDesc('payments.id')
             ->get()
-            ->map(static function (object $row): object {
+            ->map(static function (object $row) use (&$remainingRefundByBooking, &$feeAssignedForBooking, $dbTz, $displayTz): object {
+                $bookingId = (int) $row->booking_id;
+                if (! \array_key_exists($bookingId, $remainingRefundByBooking)) {
+                    $remainingRefundByBooking[$bookingId] = round((float) $row->booking_refunded_amount, 2);
+                }
+
+                $gross = round((float) $row->gross_amount, 2);
+                $allocatedRefund = min($gross, max(0.0, $remainingRefundByBooking[$bookingId]));
+                $remainingRefundByBooking[$bookingId] = round($remainingRefundByBooking[$bookingId] - $allocatedRefund, 2);
+
+                if (! isset($feeAssignedForBooking[$bookingId])) {
+                    $allocatedFee = round((float) $row->booking_inconvenience_fee, 2);
+                    $feeAssignedForBooking[$bookingId] = true;
+                } else {
+                    $allocatedFee = 0.0;
+                }
+
+                $paidAtDisplay = Carbon::parse($row->paid_at, $dbTz)->setTimezone($displayTz);
+                $row->paid_at_date = $paidAtDisplay->format('M j, Y');
+                $row->paid_at_time = $paidAtDisplay->format('g:i A');
                 $row->category_label = $row->room_id
                     ? 'Room'
                     : ($row->cottage_id ? 'Cottage' : 'Event hall');
-                $row->net_amount = max(0, round((float) $row->gross_amount - (float) $row->refunded_amount, 2));
+                $row->refunded_amount = $allocatedRefund;
+                $row->inconvenience_fee = $allocatedFee;
+                $row->net_amount = max(0.0, round($gross - $allocatedRefund, 2));
 
                 return $row;
             });
 
         $grossSales = round((float) $records->sum('gross_amount'), 2);
-        $approvedRefunds = round((float) $records->unique('booking_id')->sum('refunded_amount'), 2);
-        $inconvenienceFees = round((float) $records->unique('booking_id')->sum('inconvenience_fee'), 2);
-        $netSales = max(0, round($grossSales - $approvedRefunds, 2));
+        $approvedRefunds = round((float) $records->sum('refunded_amount'), 2);
+        $inconvenienceFees = round((float) $records->sum('inconvenience_fee'), 2);
+        $netSales = max(0.0, round($grossSales - $approvedRefunds, 2));
 
         return [
             'records' => $records,

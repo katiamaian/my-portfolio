@@ -17,21 +17,24 @@
         </div>
     </header>
 
+    @php
+        $salesNowManila = \Illuminate\Support\Carbon::now(\App\Support\BookingMonitoring::DISPLAY_TIMEZONE);
+    @endphp
     <div class="admin-print-header" aria-hidden="true">
         <strong>Mitchell's Park Resort &mdash; Sales Report</strong>
         <span>
             Range: {{ $filters['from'] ?? 'Beginning' }} to {{ $filters['to'] ?? 'Present' }}
             &middot; Category: {{ $filters['category'] ? ucfirst($filters['category']) : 'All' }}
-            &middot; Printed: {{ now()->format('M j, Y g:i A') }}
+            &middot; Printed: {{ $salesNowManila->format('M j, Y g:i A') }}
         </span>
     </div>
 
     <section class="admin-dashboard-card admin-panel admin-sales-filters" aria-label="Filter sales records">
         <div class="admin-sales-presets">
             <a href="{{ route('admin.sales.index') }}" class="{{ !$filters['from'] && !$filters['to'] ? 'active' : '' }}">All time</a>
-            <a href="{{ route('admin.sales.index', ['from' => now()->startOfWeek()->toDateString(), 'to' => now()->toDateString(), 'category' => $filters['category']]) }}">This week</a>
-            <a href="{{ route('admin.sales.index', ['from' => now()->startOfMonth()->toDateString(), 'to' => now()->toDateString(), 'category' => $filters['category']]) }}">This month</a>
-            <a href="{{ route('admin.sales.index', ['from' => now()->subDays(29)->toDateString(), 'to' => now()->toDateString(), 'category' => $filters['category']]) }}">Last 30 days</a>
+            <a href="{{ route('admin.sales.index', ['from' => $salesNowManila->copy()->startOfWeek()->toDateString(), 'to' => $salesNowManila->toDateString(), 'category' => $filters['category']]) }}">This week</a>
+            <a href="{{ route('admin.sales.index', ['from' => $salesNowManila->copy()->startOfMonth()->toDateString(), 'to' => $salesNowManila->toDateString(), 'category' => $filters['category']]) }}">This month</a>
+            <a href="{{ route('admin.sales.index', ['from' => $salesNowManila->copy()->subDays(29)->toDateString(), 'to' => $salesNowManila->toDateString(), 'category' => $filters['category']]) }}">Last 30 days</a>
         </div>
 
         <form class="admin-sales-filter-form" method="GET" action="{{ route('admin.sales.index') }}">
@@ -109,7 +112,7 @@
                     <tbody>
                         @foreach ($records as $row)
                             <tr>
-                                <td>{{ \Illuminate\Support\Carbon::parse($row->paid_at)->format('M j, Y') }}<small>{{ \Illuminate\Support\Carbon::parse($row->paid_at)->format('g:i A') }}</small></td>
+                                <td>{{ $row->paid_at_date }}<small>{{ $row->paid_at_time }}</small></td>
                                 <td>#{{ $row->booking_id }}</td>
                                 <td>{{ $row->customer_name }}<small>{{ $row->customer_email }}</small></td>
                                 <td>{{ $row->item_name ?? 'Resort booking' }}<small>{{ $row->category_label }}</small></td>

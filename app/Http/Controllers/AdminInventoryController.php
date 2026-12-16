@@ -104,14 +104,26 @@ class AdminInventoryController extends Controller
 
         $hasActiveBookings = DB::table('bookings')
             ->where($definition['booking_column'], $item)
-            ->whereIn('status', ['pending', 'approved'])
+            ->whereIn('status', ['pending', 'approved', 'expired'])
             ->exists();
 
         if ($hasActiveBookings) {
             return redirect()
                 ->route('admin.inventory.index', ['category' => $category])
                 ->withErrors([
-                    'delete' => 'Cannot delete this listing while it has pending or approved bookings. Set its availability to Maintenance instead.',
+                    'delete' => 'Cannot delete this listing while it has active, pending, or overdue bookings. Set its availability to Maintenance instead.',
+                ]);
+        }
+
+        $hasHistoricalBookings = DB::table('bookings')
+            ->where($definition['booking_column'], $item)
+            ->exists();
+
+        if ($hasHistoricalBookings) {
+            return redirect()
+                ->route('admin.inventory.index', ['category' => $category])
+                ->withErrors([
+                    'delete' => 'Cannot delete this listing because it has existing booking or payment history. Set its availability to Maintenance instead.',
                 ]);
         }
 

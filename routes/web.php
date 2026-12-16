@@ -212,7 +212,9 @@ Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:login')
     ->name('login.store');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+Route::post('/register', [AuthController::class, 'register'])
+    ->middleware('throttle:10,1')
+    ->name('register.store');
 Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])
     ->middleware('guest')
     ->name('password.request');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\BookingMonitoring;
 use App\Support\ResortChatbot;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,15 +21,16 @@ class CustomerChatController extends Controller
 
         $message = trim($validated['message']);
         $now = now();
+        $displayNow = $now->copy()->setTimezone(BookingMonitoring::DISPLAY_TIMEZONE);
         $reply = ResortChatbot::reply($message, $request->user());
 
         return response()->json([
             'message' => $message,
-            'created_at' => $now->format('M j, g:i A'),
+            'created_at' => $displayNow->format('M j, g:i A'),
             'reply' => [
                 'sender_label' => "Mitchell's Park Assistant (24/7)",
                 'message' => $reply,
-                'created_at' => $now->format('M j, g:i A'),
+                'created_at' => $displayNow->format('M j, g:i A'),
             ],
         ]);
     }
@@ -110,13 +112,15 @@ class CustomerChatController extends Controller
         });
 
         if ($expectsJson) {
+            $tz = BookingMonitoring::DISPLAY_TIMEZONE;
+
             return response()->json([
                 'message' => $message,
-                'created_at' => $createdAt->format('M j, g:i A'),
+                'created_at' => $createdAt->copy()->setTimezone($tz)->format('M j, g:i A'),
                 'reply' => [
                     'sender_label' => "Mitchell's Park Assistant (24/7)",
                     'message' => $botReply,
-                    'created_at' => $replyAt->format('M j, g:i A'),
+                    'created_at' => $replyAt->copy()->setTimezone($tz)->format('M j, g:i A'),
                 ],
             ], 201);
         }

@@ -63,6 +63,11 @@ final class SiteVideo
             return null;
         }
 
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        if (! \in_array($scheme, ['http', 'https'], true)) {
+            return null;
+        }
+
         $host = strtolower($parts['host']);
         $path = trim((string) ($parts['path'] ?? ''), '/');
 
@@ -73,7 +78,7 @@ final class SiteVideo
                 : null;
         }
 
-        if (str_contains($host, 'youtube.com')) {
+        if ($host === 'youtube.com' || str_ends_with($host, '.youtube.com')) {
             if (str_starts_with($path, 'embed/')) {
                 $id = explode('/', substr($path, 6))[0];
                 return preg_match('/^[A-Za-z0-9_-]{6,20}$/', $id)
@@ -93,7 +98,7 @@ final class SiteVideo
             }
         }
 
-        if (str_contains($host, 'vimeo.com') && preg_match('/^(?:video\/)?(\d+)$/', $path, $matches)) {
+        if (($host === 'vimeo.com' || str_ends_with($host, '.vimeo.com')) && preg_match('/^(?:video\/)?(\d+)$/', $path, $matches)) {
             return 'https://player.vimeo.com/video/'.$matches[1].'?autoplay=1';
         }
 

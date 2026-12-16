@@ -24,7 +24,7 @@ class AdminVideoController extends Controller
         $validated = $request->validate([
             'title' => ['nullable', 'string', 'max:120'],
             'video_file' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'max:40960'],
-            'video_url' => ['nullable', 'url', 'max:500'],
+            'video_url' => ['nullable', 'url:http,https', 'max:500'],
             'remove_video' => ['sometimes', 'boolean'],
         ], [
             'video_file.mimetypes' => 'Upload an MP4, WebM, or MOV video file.',

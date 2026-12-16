@@ -242,7 +242,7 @@ final class ResortChatbot
      */
     private static function extractDateRange(string $lower): ?array
     {
-        $tz = config('app.timezone', 'Asia/Manila');
+        $tz = BookingMonitoring::DISPLAY_TIMEZONE;
 
         if (self::matchesAny($lower, ['today', 'ngayon', 'ngayong gabi', 'tonight'])) {
             $d = Carbon::today($tz);
@@ -322,18 +322,50 @@ final class ResortChatbot
             return [];
         }
 
-        $query = DB::table('bookings')
-            ->whereNotNull($column)
-            ->whereIn('status', ['pending', 'approved']);
+        $tz = BookingMonitoring::DISPLAY_TIMEZONE;
+        $nowManila = Carbon::now($tz);
 
         if ($category === 'events') {
-            $query->where('event_date', $start);
+            $windowStart = Carbon::parse($start.' 00:00:00', $tz);
+            $windowEnd = Carbon::parse($start.' 23:59:59', $tz);
         } else {
-            $query->where('check_in', '<', $end)
-                ->where('check_out', '>', $start);
+            $windowStart = Carbon::parse($start.' 14:00:00', $tz);
+            $windowEnd = Carbon::parse($end.' 12:00:00', $tz);
         }
 
-        return $query->pluck($column)->map(fn ($id) => (int) $id)->all();
+        $candidates = DB::table('bookings')
+            ->whereNotNull($column)
+            ->whereIn('status', ['pending', 'approved', 'expired'])
+            ->whereNull('checked_out_at')
+            ->where(function ($q): void {
+                $q->whereNull('cancellation_status')
+                    ->orWhere('cancellation_status', '!=', 'approved');
+            })
+            ->get();
+
+        $conflictingIds = [];
+        foreach ($candidates as $row) {
+            [$exStart, $exEnd] = BookingMonitoring::resolveSchedule($row);
+            if ($exStart === null || $exEnd === null) {
+                continue;
+            }
+
+            $exBuffer = max(0, (int) ($row->cleaning_buffer_minutes ?? 0));
+            $exEffectiveEnd = $exEnd->copy()->addMinutes($exBuffer);
+
+            if ($row->status === 'expired' && $row->checked_out_at === null && $exStart->lte($nowManila)) {
+                $overdueHoldEnd = $nowManila->copy()->addMinutes($exBuffer);
+                if ($overdueHoldEnd->gt($exEffectiveEnd)) {
+                    $exEffectiveEnd = $overdueHoldEnd;
+                }
+            }
+
+            if ($exStart->lt($windowEnd) && $exEffectiveEnd->gt($windowStart)) {
+                $conflictingIds[(int) $row->{$column}] = true;
+            }
+        }
+
+        return array_keys($conflictingIds);
     }
 
     private static function formatPrice(float $price): string
@@ -458,9 +490,10 @@ final class ResortChatbot
 
     private static function availabilityReply(array $inventory, ?array $dateRange, ?int $guestCount, string $lower, bool $tl): string
     {
+        $tz = BookingMonitoring::DISPLAY_TIMEZONE;
         $checkDate = $dateRange ?? [
-            'start' => Carbon::today(config('app.timezone', 'Asia/Manila'))->toDateString(),
-            'end' => Carbon::tomorrow(config('app.timezone', 'Asia/Manila'))->toDateString(),
+            'start' => Carbon::today($tz)->toDateString(),
+            'end' => Carbon::tomorrow($tz)->toDateString(),
             'label' => $tl ? 'ngayong araw' : 'today',
         ];
 

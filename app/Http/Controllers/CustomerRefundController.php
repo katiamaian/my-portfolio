@@ -12,6 +12,8 @@ class CustomerRefundController extends Controller
 {
     public function store(Request $request, int $booking): RedirectResponse
     {
+        abort_if($request->user()->isAdmin(), 404);
+
         $validated = $request->validate([
             'reason' => ['required', 'string', 'min:5', 'max:2000'],
         ]);
