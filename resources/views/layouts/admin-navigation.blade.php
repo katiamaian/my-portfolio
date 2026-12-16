@@ -15,10 +15,24 @@
 @endphp
 
 <header class="top-account-bar admin-topbar" aria-label="Administrator account header">
-    <a class="top-account-brand" href="{{ route('admin.dashboard') }}">
-        <span class="top-account-brand-name">MITCHELL'S PARK</span>
-        <span class="top-account-brand-subtitle">ADMINISTRATION</span>
-    </a>
+    <div class="top-account-start">
+        <button
+            type="button"
+            class="mobile-sidebar-toggle"
+            data-sidebar-toggle
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="app-mobile-sidebar"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+        </button>
+        <a class="top-account-brand" href="{{ route('admin.dashboard') }}">
+            <span class="top-account-brand-name">MITCHELL'S PARK</span>
+            <span class="top-account-brand-subtitle">ADMINISTRATION</span>
+        </a>
+    </div>
     <div class="top-account-actions">
         <details class="top-notification-menu">
             <summary class="top-notification-button" aria-label="Notifications{{ $adminNotificationCount > 0 ? ': '.$adminNotificationCount.' new' : '' }}">
@@ -68,7 +82,16 @@
     </div>
 </header>
 
-<aside class="admin-sidebar">
+<aside class="admin-sidebar" id="app-mobile-sidebar">
+    <div class="mobile-sidebar-head">
+        <div class="mobile-sidebar-brand">
+            <strong>MITCHELL'S PARK</strong>
+            <span>ADMINISTRATION</span>
+        </div>
+        <button type="button" class="mobile-sidebar-close" data-sidebar-close aria-label="Close navigation menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+    </div>
     <nav class="sidebar-nav" aria-label="Administrator navigation">
         <span class="sidebar-section-label">Overview</span>
         <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>
@@ -155,3 +178,4 @@
         </a>
     </nav>
 </aside>
+<div class="sidebar-push-backdrop" data-sidebar-backdrop aria-hidden="true"></div>

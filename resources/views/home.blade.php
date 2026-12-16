@@ -36,10 +36,10 @@
         @guest
             <span class="nav-divider" aria-hidden="true"></span>
             <a class="login-link" href="{{ route('login') }}">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c.8-4 3.2-6 7-6s6.2 2 7 6" fill="currentColor"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                 Login
             </a>
-            <a href="{{ route('register') }}">Create Account</a>
+            <a class="create-account-link" href="{{ route('register') }}">Create Account</a>
         @else
             <a href="{{ route('dashboard') }}">Dashboard</a>
             <a href="{{ route('bookings.index') }}">My bookings</a>
@@ -50,7 +50,7 @@
         @endguest
         <a class="book-now" href="{{ route('booking.start') }}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 3v4M17 3v4M3 10h18M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-            Book Now
+            Book Now <span aria-hidden="true">&rarr;</span>
         </a>
         <button class="theme-toggle public-theme-toggle landing-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"></button>
         <button class="landing-menu-toggle" type="button" data-landing-menu-toggle aria-expanded="false" aria-controls="landing-mobile-menu" aria-label="Toggle navigation menu">
@@ -60,23 +60,60 @@
 </header>
 
 <nav class="landing-mobile-menu" id="landing-mobile-menu" aria-label="Mobile navigation" hidden>
-    <a href="{{ route('rooms') }}">Rooms</a>
-    <a href="{{ route('cottages') }}">Cottages</a>
-    <a href="{{ route('events') }}">Events</a>
-    <a href="#about" data-nav-section="about">About</a>
-    @guest
-        <a href="{{ route('login') }}">Login</a>
-        <a href="{{ route('register') }}">Create Account</a>
-    @else
-        <a href="{{ route('dashboard') }}">Dashboard</a>
-        <a href="{{ route('bookings.index') }}">My bookings</a>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button class="landing-mobile-logout" type="submit">Log out</button>
-        </form>
-    @endguest
-    <a class="landing-mobile-book" href="{{ route('booking.start') }}">Book Now</a>
+    <div class="landing-mobile-links">
+        <a href="{{ route('rooms') }}">
+            <span>Rooms</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <a href="{{ route('cottages') }}">
+            <span>Cottages</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <a href="{{ route('events') }}">
+            <span>Events</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+        <a href="#about" data-nav-section="about">
+            <span>About</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </a>
+    </div>
+
+    <div class="landing-mobile-actions">
+        <button class="theme-toggle landing-mobile-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"></button>
+        @guest
+            <div class="landing-mobile-auth">
+                <a class="landing-mobile-login" href="{{ route('login') }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M20 21a8 8 0 0 0-16 0"/>
+                        <circle cx="12" cy="8" r="4"/>
+                    </svg>
+                    <span>Login</span>
+                </a>
+                <a class="landing-mobile-register" href="{{ route('register') }}">Create Account</a>
+            </div>
+        @else
+            <div class="landing-mobile-account">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <a href="{{ route('bookings.index') }}">My bookings</a>
+            </div>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button class="landing-mobile-logout" type="submit">Log out</button>
+            </form>
+        @endguest
+
+        <a class="landing-mobile-book" href="{{ route('booking.start') }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="3"/>
+                <path d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
+            <span>Book Now</span>
+            <span class="landing-mobile-book-arrow" aria-hidden="true">&rarr;</span>
+        </a>
+    </div>
 </nav>
+<div class="landing-mobile-backdrop" id="landing-mobile-backdrop" aria-hidden="true" hidden></div>
 
 <main>
     <section class="hero" id="hero-slider">
@@ -237,7 +274,7 @@
     defer
 ></script>
 <script
-    src="{{ asset('js/theme-toggle.js') }}"
+    src="{{ asset('js/theme-toggle.js').'?v='.filemtime(public_path('js/theme-toggle.js')) }}"
     defer
 ></script>
 <script>
@@ -358,17 +395,39 @@
 
         const menuToggle = document.querySelector('[data-landing-menu-toggle]');
         const mobileMenu = document.getElementById('landing-mobile-menu');
+        const mobileBackdrop = document.getElementById('landing-mobile-backdrop');
         if (menuToggle && mobileMenu) {
+            function setLandingMenuOpen(open) {
+                mobileMenu.hidden = !open;
+                if (mobileBackdrop) {
+                    mobileBackdrop.hidden = !open;
+                }
+                document.body.classList.toggle('is-landing-menu-open', open);
+                menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
             menuToggle.addEventListener('click', function () {
-                const opening = mobileMenu.hidden;
-                mobileMenu.hidden = !opening;
-                menuToggle.setAttribute('aria-expanded', opening ? 'true' : 'false');
+                setLandingMenuOpen(mobileMenu.hidden);
             });
+            if (mobileBackdrop) {
+                mobileBackdrop.addEventListener('click', function () {
+                    setLandingMenuOpen(false);
+                });
+            }
             mobileMenu.querySelectorAll('a').forEach(function (link) {
                 link.addEventListener('click', function () {
-                    mobileMenu.hidden = true;
-                    menuToggle.setAttribute('aria-expanded', 'false');
+                    setLandingMenuOpen(false);
                 });
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && !mobileMenu.hidden) {
+                    setLandingMenuOpen(false);
+                }
+            });
+            window.addEventListener('resize', function () {
+                if (window.innerWidth > 900 && !mobileMenu.hidden) {
+                    setLandingMenuOpen(false);
+                }
             });
         }
 

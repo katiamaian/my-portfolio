@@ -2059,3 +2059,63 @@
         }
     }
 }
+
+@media (max-width: 960px) {
+    .booking-mgmt-sidebar {
+        padding: 8px 10px;
+        border-radius: 14px;
+    }
+
+    body.admin-page button.booking-mgmt-mobile-toggle,
+    body.customer-page button.booking-mgmt-mobile-toggle,
+    button.booking-mgmt-mobile-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 7px 8px;
+        border: 0 !important;
+        border-radius: 10px !important;
+        background: transparent !important;
+        color: #0f172a !important;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        box-shadow: none !important;
+        cursor: pointer;
+    }
+
+    body.admin-page button.booking-mgmt-mobile-toggle:hover,
+    body.customer-page button.booking-mgmt-mobile-toggle:hover {
+        background: rgba(15, 23, 42, 0.05) !important;
+        color: #0f172a !important;
+    }
+
+    .booking-mgmt-mobile-current {
+        color: #047857 !important;
+        background: #ecfdf5 !important;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        padding: 5px 11px;
+        border-radius: 999px;
+    }
+
+    html[data-theme="dark"] body.admin-page button.booking-mgmt-mobile-toggle,
+    html[data-theme="dark"] body.customer-page button.booking-mgmt-mobile-toggle,
+    html[data-theme="dark"] button.booking-mgmt-mobile-toggle {
+        background: transparent !important;
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] body.admin-page button.booking-mgmt-mobile-toggle:hover,
+    html[data-theme="dark"] body.customer-page button.booking-mgmt-mobile-toggle:hover {
+        background: rgba(255, 255, 255, 0.06) !important;
+        color: #f8fafc !important;
+    }
+
+    html[data-theme="dark"] .booking-mgmt-mobile-current {
+        background: rgba(16, 185, 129, 0.14) !important;
+        border-color: rgba(16, 185, 129, 0.34);
+        color: #6ee7b7 !important;
+    }
+}
