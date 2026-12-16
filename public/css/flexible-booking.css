@@ -1,0 +1,665 @@
+/* Flexible Stay Duration (Hourly & Multi-Day), Pricing Rules, Check-In Queue & Extensions */
+.flex-pricing-summary-list {
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid rgba(16, 24, 32, 0.12);
+    display: grid;
+    gap: 8px;
+}
+
+.flex-pricing-summary-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.flex-pricing-summary-list dt {
+    color: #5b6770;
+    margin: 0;
+}
+
+.flex-pricing-summary-list dd {
+    margin: 0;
+    font-weight: 700;
+    color: #101820;
+}
+
+.flex-select-input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid rgba(16, 24, 32, 0.2);
+    border-radius: 10px;
+    background: #ffffff;
+    color: #101820;
+    font: inherit;
+    font-size: 14px;
+}
+
+.flex-duration-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.flex-duration-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 1.5px solid rgba(16, 24, 32, 0.16);
+    border-radius: 12px;
+    background: #f8faf8;
+    color: #101820;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.flex-duration-tab strong {
+    font-size: 14px;
+}
+
+.flex-duration-tab small {
+    font-size: 12px;
+    color: #4b5866;
+}
+
+.flex-duration-tab.is-active {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.1);
+    box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.45);
+}
+
+.flex-duration-input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.flex-duration-input-row input {
+    flex: 1 1 auto;
+}
+
+.flex-duration-unit-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid rgba(16, 24, 32, 0.16);
+    border-radius: 10px;
+    background: #f2f5f1;
+    font-size: 13px;
+    font-weight: 700;
+    color: #101820;
+}
+
+.flex-quick-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.flex-preset-chip {
+    padding: 5px 11px;
+    border: 1px solid rgba(16, 24, 32, 0.18);
+    border-radius: 999px;
+    background: transparent;
+    color: #101820;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.flex-preset-chip:hover,
+.flex-preset-chip.is-active {
+    border-color: #10b981;
+    background: #10b981;
+    color: #05120b;
+}
+
+.flex-overnight-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px dashed rgba(212, 175, 55, 0.7);
+    border-radius: 10px;
+    background: rgba(212, 175, 55, 0.08);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.flex-checkout-preview {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.06);
+}
+
+.flex-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.flex-preview-grid span {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5b6770;
+}
+
+.flex-preview-grid strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    color: #101820;
+}
+
+.flex-avail-banner {
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.flex-avail-banner.is-available {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: #065f46;
+}
+
+.flex-avail-banner.is-unavailable {
+    background: rgba(220, 38, 38, 0.1);
+    border: 1px solid rgba(220, 38, 38, 0.45);
+    color: #991b1b;
+}
+
+.flex-avail-banner.is-checking {
+    background: rgba(212, 175, 55, 0.12);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    color: #78580e;
+}
+
+.flex-alt-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.flex-alt-links small {
+    width: 100%;
+    font-weight: 600;
+}
+
+.flex-alt-links a {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #10b981;
+    color: #06130b;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.flex-price-breakdown {
+    display: grid;
+    gap: 8px;
+}
+
+.flex-price-rows {
+    display: grid;
+    gap: 5px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(16, 24, 32, 0.12);
+}
+
+.flex-price-row,
+.flex-price-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.flex-price-row span {
+    font-size: 13px;
+}
+
+.flex-price-row strong {
+    font-size: 13.5px;
+}
+
+.admin-pricing-rules-box {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 12px;
+    background: rgba(16, 185, 129, 0.04);
+}
+
+.monitoring-arrivals-strip {
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    border-radius: 12px;
+    background: rgba(212, 175, 55, 0.08);
+    display: grid;
+    gap: 10px;
+}
+
+.monitoring-arrivals-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.monitoring-arrivals-head strong {
+    font-size: 14px;
+}
+
+.monitoring-arrivals-head small {
+    font-size: 12.5px;
+    color: #5b6770;
+}
+
+.monitoring-arrivals-list {
+    display: grid;
+    gap: 8px;
+}
+
+.monitoring-arrival-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(16, 24, 32, 0.1);
+}
+
+.monitoring-arrival-copy {
+    display: grid;
+    gap: 2px;
+}
+
+.monitoring-arrival-copy strong {
+    font-size: 13.5px;
+}
+
+.monitoring-arrival-copy small {
+    font-size: 12px;
+    color: #5b6770;
+}
+
+.monitoring-ext-inline,
+.admin-extension-alert {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    border-radius: 10px;
+    background: rgba(212, 175, 55, 0.1);
+    display: grid;
+    gap: 6px;
+    font-size: 12.5px;
+}
+
+.monitoring-ext-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.booking-extension-inline-form {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(16, 24, 32, 0.1);
+    display: grid;
+    gap: 8px;
+}
+
+.booking-extension-inline-form label {
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.booking-extension-row {
+    display: grid;
+    grid-template-columns: 140px 90px minmax(0, 1fr) auto;
+    gap: 8px;
+}
+
+.booking-extension-row select,
+.booking-extension-row input {
+    padding: 8px 10px;
+    border: 1px solid rgba(16, 24, 32, 0.2);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+}
+
+.guest-flex-search {
+    grid-template-columns: repeat(4, minmax(120px, 1fr)) auto auto;
+}
+
+html[data-theme="dark"] .flex-select-input,
+html[data-theme="dark"] .booking-extension-row select,
+html[data-theme="dark"] .booking-extension-row input {
+    background: #0d1417;
+    border-color: #21342c;
+    color: #e4ece6;
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] .flex-duration-tab {
+    background: #0d1518;
+    border-color: #21342c;
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] .flex-duration-tab:hover {
+    background: #111d21;
+    border-color: #2f5446;
+}
+
+html[data-theme="dark"] .flex-duration-tab small,
+html[data-theme="dark"] .flex-pricing-summary-list dt,
+html[data-theme="dark"] .flex-preview-grid span,
+html[data-theme="dark"] .monitoring-arrivals-head small,
+html[data-theme="dark"] .monitoring-arrival-copy small {
+    color: #94a3b8;
+}
+
+html[data-theme="dark"] .flex-duration-tab.is-active {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: #10b981;
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.45);
+    color: #ecfdf5;
+}
+
+html[data-theme="dark"] .flex-duration-tab.is-active small {
+    color: #6ee7b7;
+}
+
+html[data-theme="dark"] .flex-duration-unit-badge,
+html[data-theme="dark"] .monitoring-arrival-row {
+    background: #0d1518;
+    border-color: #21342c;
+    color: #e2e8f0;
+}
+
+html[data-theme="dark"] .flex-preset-chip {
+    background: #0d1518;
+    border-color: #233830;
+    color: #cbd5e1;
+}
+
+html[data-theme="dark"] .flex-preset-chip:hover {
+    background: #13221c;
+    border-color: #10b981;
+    color: #ecfdf5;
+}
+
+html[data-theme="dark"] .flex-preset-chip.is-active {
+    background: #10b981;
+    border-color: #d4af37;
+    color: #05120b;
+}
+
+html[data-theme="dark"] .flex-pricing-summary-list dd,
+html[data-theme="dark"] .flex-preview-grid strong {
+    color: #e4ece6;
+}
+
+html[data-theme="dark"] .flex-avail-banner.is-available {
+    color: #6ee7b7;
+}
+
+html[data-theme="dark"] .flex-avail-banner.is-unavailable {
+    color: #fca5a5;
+}
+
+html[data-theme="dark"] .flex-avail-banner.is-checking {
+    color: #fcd34d;
+}
+
+@media (max-width: 780px) {
+    .flex-duration-tabs,
+    .flex-preview-grid,
+    .booking-extension-row,
+    .guest-flex-search {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Crisp High-Contrast Light Mode Overrides for Flexible Booking, Dropdowns, Monitoring & Modals */
+html:not([data-theme="dark"]) body .top-profile-dropdown,
+html:not([data-theme="dark"]) body .top-notification-dropdown {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
+}
+
+html:not([data-theme="dark"]) body .top-profile-dropdown a,
+html:not([data-theme="dark"]) body .top-profile-dropdown .profile-edit-link,
+html:not([data-theme="dark"]) body .top-profile-dropdown .profile-theme-toggle {
+    color: #0f172a !important;
+    background: transparent !important;
+}
+
+html:not([data-theme="dark"]) body .top-profile-dropdown a:hover,
+html:not([data-theme="dark"]) body .top-profile-dropdown .profile-edit-link:hover,
+html:not([data-theme="dark"]) body .top-profile-dropdown .profile-theme-toggle:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+html:not([data-theme="dark"]) body .top-profile-dropdown .customer-profile-logout {
+    border-top-color: #e2e8f0;
+    background: transparent !important;
+    color: #b91c1c !important;
+}
+
+html:not([data-theme="dark"]) body .top-profile-dropdown .customer-profile-logout:hover {
+    background: #fef2f2 !important;
+    color: #991b1b !important;
+}
+
+html:not([data-theme="dark"]) body.booking-page .booking-summary,
+html:not([data-theme="dark"]) body.booking-page .booking-form-card {
+    background: #ffffff;
+    border-color: #d5e0d8;
+    color: #0f172a;
+}
+
+html:not([data-theme="dark"]) body.booking-page .booking-heading h1,
+html:not([data-theme="dark"]) body.booking-page .booking-summary-content h2,
+html:not([data-theme="dark"]) body.booking-page .booking-form-heading,
+html:not([data-theme="dark"]) body.booking-page .booking-form-heading h2,
+html:not([data-theme="dark"]) body.booking-page .booking-form .form-group label,
+html:not([data-theme="dark"]) body.booking-page .flex-pricing-summary-list dd,
+html:not([data-theme="dark"]) body.booking-page .flex-preview-grid strong,
+html:not([data-theme="dark"]) body.booking-page .flex-price-row strong,
+html:not([data-theme="dark"]) body.booking-page .flex-price-total-row strong {
+    color: #0f172a;
+}
+
+html:not([data-theme="dark"]) body.booking-page .booking-heading p,
+html:not([data-theme="dark"]) body.booking-page .booking-summary-description,
+html:not([data-theme="dark"]) body.booking-page .booking-form-heading p,
+html:not([data-theme="dark"]) body.booking-page .booking-field-hint,
+html:not([data-theme="dark"]) body.booking-page .booking-form-footnote,
+html:not([data-theme="dark"]) body.booking-page .flex-pricing-summary-list dt,
+html:not([data-theme="dark"]) body.booking-page .flex-preview-grid span,
+html:not([data-theme="dark"]) body.booking-page .flex-price-row span,
+html:not([data-theme="dark"]) body.booking-page .flex-price-total-row span {
+    color: #475569;
+}
+
+html:not([data-theme="dark"]) body.booking-page .booking-step {
+    background: #ecfdf5;
+    border: 1px solid rgba(180, 134, 18, 0.45);
+    color: #065f46;
+}
+
+html:not([data-theme="dark"]) body.booking-page .booking-form input:not([type="file"]):not([type="checkbox"]),
+html:not([data-theme="dark"]) body.booking-page .booking-form select,
+html:not([data-theme="dark"]) body.booking-page .flex-select-input {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    color-scheme: light;
+}
+
+html:not([data-theme="dark"]) body.booking-page .booking-form input[type="file"] {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+html:not([data-theme="dark"]) body.booking-page button.flex-duration-tab,
+html:not([data-theme="dark"]) body.guest-catalog button.flex-duration-tab,
+html:not([data-theme="dark"]) body.customer-page button.flex-duration-tab {
+    background: #ffffff !important;
+    border: 1.5px solid #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+html:not([data-theme="dark"]) body.booking-page button.flex-duration-tab small,
+html:not([data-theme="dark"]) body.guest-catalog button.flex-duration-tab small {
+    color: #475569 !important;
+}
+
+html:not([data-theme="dark"]) body.booking-page button.flex-duration-tab:hover,
+html:not([data-theme="dark"]) body.guest-catalog button.flex-duration-tab:hover {
+    background: #f8fafc !important;
+    border-color: #10b981 !important;
+    color: #0f172a !important;
+}
+
+html:not([data-theme="dark"]) body.booking-page button.flex-duration-tab.is-active,
+html:not([data-theme="dark"]) body.guest-catalog button.flex-duration-tab.is-active {
+    background: #ecfdf5 !important;
+    border-color: #059669 !important;
+    box-shadow: inset 0 0 0 1px rgba(180, 134, 18, 0.45);
+    color: #064e3b !important;
+}
+
+html:not([data-theme="dark"]) body.booking-page button.flex-duration-tab.is-active small,
+html:not([data-theme="dark"]) body.guest-catalog button.flex-duration-tab.is-active small {
+    color: #047857 !important;
+}
+
+html:not([data-theme="dark"]) body.booking-page button.flex-preset-chip,
+html:not([data-theme="dark"]) body.guest-catalog button.flex-preset-chip {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+}
+
+html:not([data-theme="dark"]) body.booking-page button.flex-preset-chip:hover,
+html:not([data-theme="dark"]) body.guest-catalog button.flex-preset-chip:hover {
+    background: #ecfdf5 !important;
+    border-color: #10b981 !important;
+    color: #064e3b !important;
+}
+
+html:not([data-theme="dark"]) body.booking-page button.flex-preset-chip.is-active,
+html:not([data-theme="dark"]) body.guest-catalog button.flex-preset-chip.is-active {
+    background: #10b981 !important;
+    border-color: #059669 !important;
+    color: #052e16 !important;
+}
+
+html:not([data-theme="dark"]) .flex-duration-unit-badge {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+html:not([data-theme="dark"]) .flex-overnight-check {
+    background: #fefce8;
+    border-color: #ca8a04;
+    color: #713f12;
+}
+
+html:not([data-theme="dark"]) .flex-checkout-preview {
+    background: #f0fdf4;
+    border-color: #86efac;
+}
+
+html:not([data-theme="dark"]) .flex-avail-banner.is-available {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+}
+
+html:not([data-theme="dark"]) .flex-avail-banner.is-unavailable {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+}
+
+html:not([data-theme="dark"]) .flex-avail-banner.is-checking {
+    background: #fef9c3;
+    border-color: #ca8a04;
+    color: #713f12;
+}
+
+html:not([data-theme="dark"]) .booking-payment-estimate.flex-price-breakdown {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+html:not([data-theme="dark"]) .monitoring-arrivals-strip {
+    background: #fefce8;
+    border-color: #d97706;
+    color: #0f172a;
+}
+
+html:not([data-theme="dark"]) .monitoring-arrival-row {
+    background: #ffffff;
+    border-color: #e2e8f0;
+    color: #0f172a;
+}
+
+html:not([data-theme="dark"]) .monitoring-arrival-copy small,
+html:not([data-theme="dark"]) .monitoring-arrivals-head small {
+    color: #475569;
+}
+
+html:not([data-theme="dark"]) .booking-extension-row select,
+html:not([data-theme="dark"]) .booking-extension-row input {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+html:not([data-theme="dark"]) .admin-pricing-rules-box {
+    background: #f0fdf4;
+    border-color: #86efac;
+}
+
+html body.booking-page .booking-submit:disabled {
+    opacity: 0.5 !important;
+    background: #64748b !important;
+    border-color: #64748b !important;
+    color: #f8fafc !important;
+    cursor: not-allowed !important;
+}

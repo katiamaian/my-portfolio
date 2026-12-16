@@ -23,6 +23,10 @@
     <link rel="stylesheet" href="{{ asset('css/guest-inventory.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app-pages.css').'?v='.filemtime(public_path('css/app-pages.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/theme-mode.css').'?v='.filemtime(public_path('css/theme-mode.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-features.css').'?v='.filemtime(public_path('css/admin-features.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/booking-monitoring.css').'?v='.filemtime(public_path('css/booking-monitoring.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/booking-calendar.css').'?v='.filemtime(public_path('css/booking-calendar.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/flexible-booking.css').'?v='.filemtime(public_path('css/flexible-booking.css')) }}">
 </head>
 <body class="{{ $bodyClass }}">
 @if (request()->routeIs('login', 'register'))
