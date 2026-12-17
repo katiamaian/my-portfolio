@@ -1,4 +1,4 @@
-:root {
+﻿:root {
     --park-ink: #20352b;
     --park-green: #17684d;
     --park-green-dark: #10513c;
@@ -195,8 +195,8 @@ a.feature-card:hover {
 }
 
 .guest-catalog-heading {
-    padding-top: clamp(42px, 6vw, 64px);
-    padding-bottom: 30px;
+    padding-top: 24px;
+    padding-bottom: 20px;
 }
 
 .guest-catalog .room-container {
@@ -220,7 +220,7 @@ a.feature-card:hover {
 }
 
 .inventory-detail-layout {
-    margin-top: 34px;
+    margin-top: 18px;
 }
 
 .inventory-detail-layout .booking-summary-photo {
@@ -269,11 +269,11 @@ a.feature-card:hover {
 .booking-history-main {
     width: min(100% - 40px, 900px);
     margin: 0 auto;
-    padding: clamp(42px, 6vw, 68px) 0 76px;
+    padding: 24px 0 52px;
 }
 
 .booking-history-heading {
-    margin-bottom: 28px;
+    margin-bottom: 20px;
 }
 
 .booking-history-heading h1 {
@@ -408,7 +408,7 @@ a.feature-card:hover {
 .account-dashboard {
     width: min(100% - 40px, 1120px);
     margin: 0 auto;
-    padding: clamp(42px, 6vw, 68px) 0 76px;
+    padding: 24px 0 52px;
 }
 
 .account-dashboard-heading {
@@ -831,12 +831,12 @@ body.login-page {
     }
 
     .guest-catalog-heading {
-        padding-top: 40px;
+        padding-top: 18px;
     }
 
     .account-dashboard {
         width: min(100% - 28px, 560px);
-        padding: 38px 0 52px;
+        padding: 18px 0 38px;
     }
 
     .customer-profile-photo-field {
@@ -1024,7 +1024,7 @@ body.admin-page {
 .admin-content {
     width: min(100% - 40px, 716px);
     margin: 0 auto;
-    padding: 40px 0 64px;
+    padding: 24px 0 52px;
 }
 
 .admin-requests-heading {
@@ -1032,7 +1032,7 @@ body.admin-page {
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    margin-bottom: 26px;
+    margin-bottom: 18px;
 }
 
 .admin-eyebrow {
@@ -1385,7 +1385,7 @@ body.admin-page {
 
     .admin-content {
         width: min(100% - 28px, 716px);
-        padding: 25px 0 42px;
+        padding: 16px 0 36px;
     }
 
     .admin-requests-heading {
@@ -1690,7 +1690,7 @@ body.admin-page {
     font-weight: 700;
 }
 
-.admin-form-field input,
+.admin-form-field input:not([type="checkbox"]):not([type="radio"]),
 .admin-form-field select,
 .admin-form-field textarea,
 .admin-search-form input,
@@ -2320,7 +2320,7 @@ body.admin-page {
 
 @media (max-width: 540px) {
     .admin-form-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .admin-form-wide {
@@ -3689,8 +3689,10 @@ html:not([data-theme="dark"]) .admin-maintenance-chip {
     inset: 0;
     z-index: 80;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
-    padding: 20px;
+    padding: 16px;
+    overflow: hidden;
 }
 
 .checkout-confirm-modal[hidden] {
@@ -3708,13 +3710,31 @@ html:not([data-theme="dark"]) .admin-maintenance-chip {
     position: relative;
     z-index: 1;
     width: min(100%, 420px);
-    padding: 26px 24px 22px;
+    max-width: 100%;
+    min-width: 0;
+    max-height: calc(100dvh - 32px);
+    padding: 24px 22px 20px;
     border: 1px solid #dde4dc;
     border-radius: 18px;
     background: #FFFFFF;
     color: #101820;
     text-align: center;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
     box-shadow: 0 24px 60px rgba(16, 24, 32, .25);
+}
+
+@media (max-width: 600px) {
+    .checkout-confirm-modal {
+        padding: 12px;
+    }
+
+    .checkout-confirm-dialog {
+        max-height: calc(100dvh - 24px);
+        padding: 18px 16px 16px;
+        border-radius: 16px;
+    }
 }
 
 .checkout-confirm-icon {

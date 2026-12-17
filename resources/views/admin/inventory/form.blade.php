@@ -174,18 +174,96 @@
                 @error('offers.*') <small>{{ $message }}</small> @enderror
             </div>
             <div class="admin-form-field admin-form-wide">
-                <label for="image">Listing image (JPG, PNG, GIF, or WebP; up to 5 MB)</label>
+                <label for="image">Cover photo (main card image · JPG, PNG, GIF, or WebP; up to 5 MB)</label>
                 <div class="admin-image-upload-box">
                     <input id="image" class="admin-image-file-input" type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp" data-image-preview-input>
                     <div class="admin-image-preview-wrap" @if (! $item?->image) hidden @endif data-image-preview-wrap>
-                        <img src="{{ $item?->image ? asset($item->image) : '' }}" alt="Listing preview" data-image-preview-img>
+                        <img src="{{ $item?->image ? asset($item->image) : '' }}" alt="Listing cover preview" data-image-preview-img>
                     </div>
                 </div>
                 @if ($item?->image)
-                    <p class="admin-form-hint">Current image: <a href="{{ asset($item->image) }}" target="_blank" rel="noopener">{{ $item->image }}</a></p>
-                    <label class="admin-checkbox-label"><input type="checkbox" name="remove_image" value="1"> Remove current image</label>
+                    <p class="admin-form-hint">Current cover: <a href="{{ asset($item->image) }}" target="_blank" rel="noopener">{{ $item->image }}</a></p>
+                    <label class="admin-checkbox-label"><input type="checkbox" name="remove_image" value="1"> Remove current cover photo</label>
                 @endif
                 @error('image') <small>{{ $message }}</small> @enderror
+            </div>
+
+            @php
+                $existingGallery = \App\Support\ResortInventory::parseGalleryImages($item?->gallery_images ?? null);
+                $maxGallery = \App\Support\ResortInventory::MAX_GALLERY_IMAGES;
+                $remainingGallerySlots = max(0, $maxGallery - count($existingGallery));
+            @endphp
+            <div class="admin-form-field admin-form-wide admin-gallery-field" data-gallery-editor data-max-slots="{{ $remainingGallerySlots }}">
+                <div class="admin-gallery-header">
+                    <div>
+                        <label for="gallery_images">Gallery photos</label>
+                        <p class="admin-form-hint">Add extra angles like bed, bathroom, veranda, or pool view (up to {{ $maxGallery }} extra photos).</p>
+                    </div>
+                    <span class="admin-gallery-slot-pill" data-gallery-slot-pill>{{ count($existingGallery) }} / {{ $maxGallery }} added</span>
+                </div>
+
+                @if ($existingGallery !== [])
+                    <div class="admin-gallery-grid" aria-label="Current gallery photos">
+                        @foreach ($existingGallery as $galleryIndex => $galleryPath)
+                            <div class="admin-gallery-item" data-existing-gallery-item>
+                                <a class="admin-gallery-thumb" href="{{ asset($galleryPath) }}" target="_blank" rel="noopener" title="Open full image">
+                                    <img src="{{ asset($galleryPath) }}" alt="Gallery photo {{ $galleryIndex + 1 }}">
+                                    <span class="admin-gallery-state-badge" data-gallery-state-badge hidden></span>
+                                </a>
+                                <div class="admin-gallery-item-actions">
+                                    <label class="admin-gallery-action-btn is-cover" data-gallery-cover-label>
+                                        <input type="radio" name="make_cover_image" value="{{ $galleryPath }}" data-gallery-cover-radio>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9L12 3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+                                        <span data-cover-text>Set cover</span>
+                                    </label>
+                                    <label class="admin-gallery-action-btn is-remove" data-gallery-remove-label>
+                                        <input type="checkbox" name="remove_gallery_images[]" value="{{ $galleryPath }}" data-gallery-remove-check>
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                        <span data-remove-text>Remove</span>
+                                    </label>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                <div class="admin-gallery-dropzone" data-gallery-dropzone>
+                    <input
+                        id="gallery_images"
+                        class="admin-gallery-file-native"
+                        type="file"
+                        name="gallery_images[]"
+                        accept="image/jpeg,image/png,image/gif,image/webp"
+                        multiple
+                        data-gallery-preview-input
+                    >
+                    <label for="gallery_images" class="admin-gallery-dropzone-trigger">
+                        <span class="admin-gallery-dropzone-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="1.5" fill="currentColor"/><path d="M21 15l-4.5-4.5L9 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <span class="admin-gallery-dropzone-copy">
+                            <strong>Upload gallery photos</strong>
+                            <small>
+                                @if ($remainingGallerySlots > 0)
+                                    Drag &amp; drop or tap to browse · Up to {{ $remainingGallerySlots }} more (JPG, PNG, WebP · 5 MB max)
+                                @else
+                                    Gallery is full ({{ $maxGallery }}/{{ $maxGallery }}). Remove a photo above to upload another.
+                                @endif
+                            </small>
+                        </span>
+                        <span class="admin-gallery-browse-pill">Choose photos</span>
+                    </label>
+
+                    <div class="admin-gallery-pending" data-gallery-pending hidden>
+                        <div class="admin-gallery-pending-bar">
+                            <span data-gallery-selection-note></span>
+                            <button type="button" class="admin-gallery-clear-btn" data-gallery-control data-gallery-clear>Clear selection</button>
+                        </div>
+                        <div class="admin-gallery-preview-grid" data-gallery-preview-grid></div>
+                    </div>
+                </div>
+                @error('gallery_images') <small>{{ $message }}</small> @enderror
+                @error('gallery_images.*') <small>{{ $message }}</small> @enderror
             </div>
         </div>
         <div class="admin-form-actions">
@@ -215,6 +293,164 @@
                 reader.readAsDataURL(file);
             });
         }
+
+        const galleryDropzone = document.querySelector('[data-gallery-dropzone]');
+        const galleryInput = document.querySelector('[data-gallery-preview-input]');
+        const galleryPending = document.querySelector('[data-gallery-pending]');
+        const galleryGrid = document.querySelector('[data-gallery-preview-grid]');
+        const galleryNote = document.querySelector('[data-gallery-selection-note]');
+        const galleryClearBtn = document.querySelector('[data-gallery-clear]');
+
+        function formatBytes(bytes) {
+            if (!bytes) return '';
+            if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function renderGallerySelection() {
+            if (!galleryInput || !galleryGrid || !galleryPending) return;
+            galleryGrid.innerHTML = '';
+            const files = Array.from(galleryInput.files || []);
+            if (files.length === 0) {
+                galleryPending.hidden = true;
+                return;
+            }
+            if (galleryNote) {
+                galleryNote.textContent = files.length + ' new ' + (files.length === 1 ? 'photo' : 'photos') + ' ready to save';
+            }
+            galleryPending.hidden = false;
+            files.forEach(function (file, idx) {
+                const card = document.createElement('div');
+                card.className = 'admin-gallery-preview-card';
+                const img = document.createElement('img');
+                img.alt = 'New gallery photo ' + (idx + 1);
+                const meta = document.createElement('div');
+                meta.className = 'admin-gallery-preview-meta';
+                const cap = document.createElement('span');
+                cap.textContent = file.name;
+                const size = document.createElement('small');
+                size.textContent = formatBytes(file.size);
+                meta.appendChild(cap);
+                meta.appendChild(size);
+                card.appendChild(img);
+                card.appendChild(meta);
+                galleryGrid.appendChild(card);
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    if (e.target && typeof e.target.result === 'string') {
+                        img.src = e.target.result;
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (galleryInput) {
+            galleryInput.addEventListener('change', renderGallerySelection);
+        }
+
+        if (galleryClearBtn && galleryInput) {
+            galleryClearBtn.addEventListener('click', function () {
+                galleryInput.value = '';
+                renderGallerySelection();
+            });
+        }
+
+        if (galleryDropzone && galleryInput) {
+            ['dragenter', 'dragover'].forEach(function (evtName) {
+                galleryDropzone.addEventListener(evtName, function (e) {
+                    e.preventDefault();
+                    galleryDropzone.classList.add('is-dragover');
+                });
+            });
+            ['dragleave', 'drop'].forEach(function (evtName) {
+                galleryDropzone.addEventListener(evtName, function (e) {
+                    e.preventDefault();
+                    galleryDropzone.classList.remove('is-dragover');
+                });
+            });
+            galleryDropzone.addEventListener('drop', function (e) {
+                const dropped = e.dataTransfer && e.dataTransfer.files;
+                if (dropped && dropped.length > 0 && typeof DataTransfer !== 'undefined') {
+                    const dt = new DataTransfer();
+                    Array.from(dropped).forEach(function (file) {
+                        if (file.type && file.type.startsWith('image/')) {
+                            dt.items.add(file);
+                        }
+                    });
+                    if (dt.files.length > 0) {
+                        galleryInput.files = dt.files;
+                        renderGallerySelection();
+                    }
+                }
+            });
+        }
+
+        const existingGalleryItems = Array.from(document.querySelectorAll('[data-existing-gallery-item]'));
+        function syncExistingGalleryStates() {
+            existingGalleryItems.forEach(function (itemEl) {
+                const removeCheck = itemEl.querySelector('[data-gallery-remove-check]');
+                const coverRadio = itemEl.querySelector('[data-gallery-cover-radio]');
+                const badge = itemEl.querySelector('[data-gallery-state-badge]');
+                const coverText = itemEl.querySelector('[data-cover-text]');
+                const removeText = itemEl.querySelector('[data-remove-text]');
+
+                const isRemoving = Boolean(removeCheck && removeCheck.checked);
+                const isNewCover = Boolean(coverRadio && coverRadio.checked);
+
+                itemEl.classList.toggle('is-marked-remove', isRemoving);
+                itemEl.classList.toggle('is-selected-cover', isNewCover);
+
+                if (coverText) coverText.textContent = isNewCover ? 'New cover' : 'Set cover';
+                if (removeText) removeText.textContent = isRemoving ? 'Undo' : 'Remove';
+
+                if (badge) {
+                    if (isRemoving) {
+                        badge.textContent = 'Will remove';
+                        badge.className = 'admin-gallery-state-badge is-remove';
+                        badge.hidden = false;
+                    } else if (isNewCover) {
+                        badge.textContent = 'New cover';
+                        badge.className = 'admin-gallery-state-badge is-cover';
+                        badge.hidden = false;
+                    } else {
+                        badge.hidden = true;
+                    }
+                }
+            });
+        }
+
+        existingGalleryItems.forEach(function (itemEl) {
+            const removeCheck = itemEl.querySelector('[data-gallery-remove-check]');
+            const coverRadio = itemEl.querySelector('[data-gallery-cover-radio]');
+            const coverLabel = itemEl.querySelector('[data-gallery-cover-label]');
+
+            if (removeCheck) {
+                removeCheck.addEventListener('change', function () {
+                    if (removeCheck.checked && coverRadio) {
+                        coverRadio.checked = false;
+                    }
+                    syncExistingGalleryStates();
+                });
+            }
+            if (coverLabel && coverRadio) {
+                coverLabel.addEventListener('click', function (e) {
+                    if (coverRadio.checked) {
+                        e.preventDefault();
+                        coverRadio.checked = false;
+                        syncExistingGalleryStates();
+                    }
+                });
+                coverRadio.addEventListener('change', function () {
+                    if (coverRadio.checked && removeCheck) {
+                        removeCheck.checked = false;
+                    }
+                    syncExistingGalleryStates();
+                });
+            }
+        });
+        syncExistingGalleryStates();
 
         const editor = document.querySelector('[data-offers-editor]');
         if (!editor) {

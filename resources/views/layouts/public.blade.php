@@ -19,14 +19,15 @@
             document.documentElement.dataset.theme = 'dark';
         }
     </script>
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/guest-inventory.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/style.css').'?v='.filemtime(public_path('css/style.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/guest-inventory.css').'?v='.filemtime(public_path('css/guest-inventory.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/app-pages.css').'?v='.filemtime(public_path('css/app-pages.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/theme-mode.css').'?v='.filemtime(public_path('css/theme-mode.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/admin-features.css').'?v='.filemtime(public_path('css/admin-features.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/booking-monitoring.css').'?v='.filemtime(public_path('css/booking-monitoring.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/booking-calendar.css').'?v='.filemtime(public_path('css/booking-calendar.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/flexible-booking.css').'?v='.filemtime(public_path('css/flexible-booking.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/listing-gallery.css').'?v='.filemtime(public_path('css/listing-gallery.css')) }}">
 </head>
 <body class="{{ $bodyClass }}">
 @if (request()->routeIs('login', 'register'))

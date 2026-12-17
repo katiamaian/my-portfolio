@@ -15,54 +15,12 @@ use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\CustomerProfileController;
 use App\Http\Controllers\CustomerRefundController;
 use App\Http\Controllers\GuestCatalogController;
+use App\Http\Controllers\HomeController;
 use App\Http\Middleware\AddAdminSecurityHeaders;
 use App\Http\Middleware\EnsureUserIsAdmin;
-use App\Support\SiteVideo;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\DB;
 
-Route::get('/', function () {
-    if (! auth()->check()) {
-        $rooms = DB::table('rooms')
-            ->where('status', 'available')
-            ->orderBy('room_name')
-            ->limit(2)
-            ->get()
-            ->map(fn ($item) => (object) [
-                'name' => $item->room_name,
-                'type' => $item->room_type,
-                'capacity' => $item->capacity,
-                'beds' => '1 Queen Bed',
-                'price' => $item->price,
-                'image' => $item->image,
-                'category' => 'rooms',
-                'id' => $item->id,
-            ]);
-
-        $cottages = DB::table('cottages')
-            ->where('status', 'available')
-            ->orderBy('cottage_name')
-            ->limit(2)
-            ->get()
-            ->map(fn ($item) => (object) [
-                'name' => $item->cottage_name,
-                'type' => 'Cottage',
-                'capacity' => $item->capacity,
-                'beds' => '2 Beds',
-                'price' => $item->price,
-                'image' => $item->image,
-                'category' => 'cottages',
-                'id' => $item->id,
-            ]);
-
-        return view('home', [
-            'featuredItems' => $rooms->concat($cottages)->take(4),
-            'promoVideo' => SiteVideo::current(),
-        ]);
-    }
-
-    return redirect()->route(auth()->user()->isAdmin() ? 'admin.dashboard' : 'dashboard');
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/rooms', [GuestCatalogController::class, 'rooms'])->name('rooms');
 Route::get('/cottages', [GuestCatalogController::class, 'cottages'])->name('cottages');
@@ -228,8 +186,4 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])
     ->middleware('guest')
     ->name('password.update');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
-Route::get('/csrf-token', function () {
-    return response()
-        ->json(['token' => csrf_token()])
-        ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-})->name('csrf.token');
+Route::get('/csrf-token', [HomeController::class, 'csrfToken'])->name('csrf.token');

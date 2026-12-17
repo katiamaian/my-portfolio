@@ -1,36 +1,6 @@
 @php
     $routeCategory = request()->route('category');
     $isOnBookings = request()->routeIs('bookings.index');
-    $customerTotalBookings = \Illuminate\Support\Facades\DB::table('bookings')
-        ->where('user_id', auth()->id())
-        ->count();
-    $customerUnreadCount = \Illuminate\Support\Facades\DB::table('chat_messages')
-        ->where('customer_id', auth()->id())
-        ->where('sender_role', 'admin')
-        ->whereNull('read_at')
-        ->count();
-    $bookingNotificationCount = \Illuminate\Support\Facades\DB::table('bookings')
-        ->where('user_id', auth()->id())
-        ->whereIn('status', ['approved', 'rejected'])
-        ->whereNull('customer_notification_read_at')
-        ->count();
-    $latestBookingNotification = \Illuminate\Support\Facades\DB::table('bookings')
-        ->leftJoin('rooms', 'bookings.room_id', '=', 'rooms.id')
-        ->leftJoin('cottages', 'bookings.cottage_id', '=', 'cottages.id')
-        ->leftJoin('event_halls', 'bookings.event_hall_id', '=', 'event_halls.id')
-        ->where('bookings.user_id', auth()->id())
-        ->whereIn('bookings.status', ['approved', 'rejected'])
-        ->whereNull('bookings.customer_notification_read_at')
-        ->select(
-            'bookings.status',
-            'bookings.id',
-            \Illuminate\Support\Facades\DB::raw('COALESCE(rooms.room_name, cottages.cottage_name, event_halls.hall_name) AS item_name')
-        )
-        ->orderByDesc('bookings.updated_at')
-        ->first();
-    $customerMonitoringSnapshot = \App\Support\BookingMonitoring::snapshot(auth()->id());
-    $customerMonitoringAlerts = $customerMonitoringSnapshot['alerts'];
-    $customerNotificationCount = $customerUnreadCount + $bookingNotificationCount + count($customerMonitoringAlerts);
 @endphp
 
 <header class="top-account-bar" aria-label="Customer account header">

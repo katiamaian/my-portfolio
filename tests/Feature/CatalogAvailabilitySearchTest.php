@@ -13,24 +13,15 @@ class CatalogAvailabilitySearchTest extends TestCase
 
     public function test_all_catalog_categories_show_their_availability_fields(): void
     {
-        $this->get(route('rooms'))
-            ->assertOk()
-            ->assertSee('Check-in')
-            ->assertSee('Check-out')
-            ->assertSee('Check availability');
-
-        $this->get(route('cottages'))
-            ->assertOk()
-            ->assertSee('Check-in')
-            ->assertSee('Check-out')
-            ->assertSee('Check availability');
-
-        $this->get(route('events'))
-            ->assertOk()
-            ->assertSee('Event date')
-            ->assertSee('Start time')
-            ->assertSee('End time')
-            ->assertSee('Check availability');
+        foreach (['rooms', 'cottages', 'events'] as $routeName) {
+            $this->get(route($routeName))
+                ->assertOk()
+                ->assertSee('Check-in date')
+                ->assertSee('Start time')
+                ->assertSee('Stay type')
+                ->assertSee('Hours / Days')
+                ->assertSee('Check availability');
+        }
     }
 
     public function test_room_and_cottage_searches_hide_items_with_overlapping_bookings(): void

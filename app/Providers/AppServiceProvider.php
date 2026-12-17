@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\View\Composers\AdminNavigationComposer;
+use App\View\Composers\CustomerNavigationComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +36,9 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(30)->by('ip:'.$request->ip()),
             ];
         });
+
+        View::composer('layouts.admin-navigation', AdminNavigationComposer::class);
+        View::composer('layouts.customer-navigation', CustomerNavigationComposer::class);
 
         View::composer('layouts.customer-chat-widget', function ($view): void {
             $user = auth()->user();

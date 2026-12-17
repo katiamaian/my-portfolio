@@ -168,6 +168,7 @@ class AdminDashboardTest extends TestCase
             ])
             ->assertRedirect(route('admin.video.edit'));
 
+        auth()->logout();
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Watch Video')
@@ -180,6 +181,7 @@ class AdminDashboardTest extends TestCase
             ])
             ->assertRedirect(route('admin.video.edit'));
 
+        auth()->logout();
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Watch Video')

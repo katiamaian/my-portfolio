@@ -1,18 +1,4 @@
-@php
-    $adminUnreadCount = \Illuminate\Support\Facades\DB::table('chat_messages')
-        ->where('sender_role', 'customer')
-        ->whereNull('read_at')
-        ->count();
-    $pendingBookingCount = \Illuminate\Support\Facades\DB::table('bookings')
-        ->where('status', 'pending')
-        ->count();
-    $pendingRefundCount = \Illuminate\Support\Facades\DB::table('refund_requests')
-        ->where('status', 'pending')
-        ->count();
-    $adminMonitoringSnapshot = \App\Support\BookingMonitoring::snapshot();
-    $adminMonitoringAlerts = $adminMonitoringSnapshot['alerts'];
-    $adminNotificationCount = $adminUnreadCount + $pendingBookingCount + count($adminMonitoringAlerts);
-@endphp
+{{-- Navigation badge counts and monitoring alerts are provided by AdminNavigationComposer --}}
 
 <header class="top-account-bar admin-topbar" aria-label="Administrator account header">
     <div class="top-account-start">

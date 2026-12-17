@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\InventoryMediaManager;
 use App\Support\ResortInventory;
 use App\Support\StayDurationCalculator;
 use Illuminate\Http\RedirectResponse;
@@ -129,12 +130,7 @@ class AdminInventoryController extends Controller
 
         DB::table($definition['table'])->where('id', $item)->delete();
 
-        if (\is_string($record->image ?? null) && str_starts_with($record->image, 'uploads/')) {
-            $fullPath = public_path($record->image);
-            if (is_file($fullPath)) {
-                @unlink($fullPath);
-            }
-        }
+        InventoryMediaManager::deleteAllForListing($record);
 
         return redirect()
             ->route('admin.inventory.index', ['category' => $category])
@@ -145,6 +141,7 @@ class AdminInventoryController extends Controller
     {
         $definition = ResortInventory::definition($category);
         $nameField = $definition['name_field'];
+        $maxGallery = ResortInventory::MAX_GALLERY_IMAGES;
         $rules = [
             $nameField => ['required', 'string', 'max:100'],
             'description' => ['nullable', 'string', 'max:5000'],
@@ -164,6 +161,11 @@ class AdminInventoryController extends Controller
             'status' => ['required', Rule::in(['available', 'maintenance'])],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
             'remove_image' => ['sometimes', 'boolean'],
+            'gallery_images' => ['nullable', 'array', 'max:'.$maxGallery],
+            'gallery_images.*' => ['image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            'remove_gallery_images' => ['nullable', 'array'],
+            'remove_gallery_images.*' => ['string', 'max:255'],
+            'make_cover_image' => ['nullable', 'string', 'max:255'],
         ];
 
         if ($category === 'rooms') {
@@ -202,6 +204,8 @@ class AdminInventoryController extends Controller
         $minDays = (int) ($validated['min_days'] ?? ($current->min_days ?? 1));
         $maxDays = max($minDays, (int) ($validated['max_days'] ?? ($current->max_days ?? 60)));
 
+        $media = InventoryMediaManager::sync($request, $validated, $current);
+
         $data = [
             $nameField => trim($validated[$nameField]),
             'description' => isset($validated['description']) ? trim($validated['description']) : null,
@@ -218,27 +222,12 @@ class AdminInventoryController extends Controller
             'max_days' => $maxDays,
             'cleaning_buffer_minutes' => (int) ($validated['cleaning_buffer_minutes'] ?? 0),
             'status' => $validated['status'],
-            'image' => $current->image ?? null,
+            'image' => $media['image'],
+            'gallery_images' => $media['gallery_images'],
         ];
 
         if ($category === 'rooms') {
             $data['room_type'] = trim($validated['room_type']);
-        }
-
-        if ($request->boolean('remove_image')) {
-            $data['image'] = null;
-        }
-
-        if ($request->hasFile('image')) {
-            $directory = public_path('uploads');
-            if (! is_dir($directory) && ! mkdir($directory, 0755, true) && ! is_dir($directory)) {
-                throw new \RuntimeException('The upload directory could not be created.');
-            }
-
-            $file = $request->file('image');
-            $filename = $file->hashName();
-            $file->move($directory, $filename);
-            $data['image'] = 'uploads/'.$filename;
         }
 
         return $data;

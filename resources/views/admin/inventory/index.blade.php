@@ -43,12 +43,22 @@
 
     <section class="admin-workflow-list admin-inventory-grid">
         @forelse ($items as $item)
+            @php
+                $allItemImages = \App\Support\ResortInventory::allImages($item);
+                $coverImage = $allItemImages[0] ?? null;
+                $photoCount = count($allItemImages);
+            @endphp
             <article class="admin-workflow-card admin-inventory-card">
-                @if ($item->image)
-                    <img class="admin-inventory-image" src="{{ asset($item->image) }}" alt="{{ $item->{$definition['name_field']} }}">
-                @else
-                    <div class="admin-inventory-placeholder" aria-hidden="true">{{ strtoupper(substr($definition['singular'], 0, 1)) }}</div>
-                @endif
+                <div class="admin-inventory-media">
+                    @if ($coverImage)
+                        <img class="admin-inventory-image" src="{{ asset($coverImage) }}" alt="{{ $item->{$definition['name_field']} }}">
+                    @else
+                        <div class="admin-inventory-placeholder" aria-hidden="true">{{ strtoupper(substr($definition['singular'], 0, 1)) }}</div>
+                    @endif
+                    @if ($photoCount > 1)
+                        <span class="listing-photo-count-badge" aria-label="{{ $photoCount }} photos">{{ $photoCount }} photos</span>
+                    @endif
+                </div>
                 <div class="admin-workflow-card-content">
                     <div class="admin-workflow-card-heading">
                         <div>

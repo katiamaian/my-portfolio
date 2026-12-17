@@ -1370,7 +1370,36 @@ html[data-theme="dark"] .home-page .landing-room-card {
     }
 
     .brand-copy strong {
-        font-size: 16px;
+        font-size: clamp(14px, 4.1vw, 16px);
+        letter-spacing: -.02em;
+        white-space: nowrap;
+    }
+
+    html:not([data-theme="dark"]) body.home-page .landing-mobile-links a,
+    html[data-theme="dark"] body.home-page .landing-mobile-links a,
+    .landing-mobile-links a {
+        min-height: 44px;
+        font-size: 15px;
+    }
+
+    html:not([data-theme="dark"]) body.home-page .landing-mobile-login,
+    html[data-theme="dark"] body.home-page .landing-mobile-login,
+    html:not([data-theme="dark"]) body.home-page .landing-mobile-account a,
+    html[data-theme="dark"] body.home-page .landing-mobile-account a,
+    html:not([data-theme="dark"]) body.home-page .landing-mobile-logout,
+    html[data-theme="dark"] body.home-page .landing-mobile-logout,
+    html:not([data-theme="dark"]) body.home-page .landing-mobile-register,
+    html[data-theme="dark"] body.home-page .landing-mobile-register,
+    html:not([data-theme="dark"]) body.home-page .landing-mobile-theme-toggle,
+    html[data-theme="dark"] body.home-page .landing-mobile-theme-toggle {
+        min-height: 42px;
+        font-size: 13.5px;
+    }
+
+    html:not([data-theme="dark"]) body.home-page .landing-mobile-book,
+    html[data-theme="dark"] body.home-page .landing-mobile-book {
+        min-height: 46px;
+        font-size: 14.5px;
     }
 
     .home-page .navbar nav {
@@ -1410,25 +1439,27 @@ html[data-theme="dark"] .home-page .landing-room-card {
     }
 
     .home-page .hero-content .small-title {
-        font-size: 32px;
+        font-size: clamp(26px, 7.5vw, 32px);
+        line-height: 1.05;
         margin-left: 0;
     }
 
     .home-page .hero h1 {
-        font-size: 38px;
-        letter-spacing: -1.5px;
+        font-size: clamp(28px, 8.2vw, 38px);
+        line-height: 1.06;
+        letter-spacing: -0.03em;
     }
 
     .home-page .hero-tagline {
         max-width: 320px;
-        font-size: 14px;
-        line-height: 1.5;
+        font-size: 14.5px;
+        line-height: 1.55;
     }
 
     .hero-watch-video {
         margin-top: 16px;
         padding: 4px 15px 4px 4px;
-        font-size: 14px;
+        font-size: 13.5px;
     }
 
     .hero-watch-circle {
@@ -1474,16 +1505,21 @@ html[data-theme="dark"] .home-page .landing-room-card {
         flex-basis: 20px;
     }
 
+    .availability-field span {
+        font-size: 11px;
+    }
+
     .availability-field input,
     .availability-field select {
-        font-size: 12px;
+        font-size: 14px;
+        line-height: 1.3;
     }
 
     .availability-search {
         grid-column: 1 / -1;
         min-height: 46px;
         margin: 10px 12px;
-        font-size: 13px;
+        font-size: 14px;
     }
 
     .room-section {
@@ -1498,7 +1534,13 @@ html[data-theme="dark"] .home-page .landing-room-card {
     }
 
     .section-heading h2 {
-        font-size: 26px;
+        font-size: clamp(22px, 6.2vw, 26px);
+        line-height: 1.2;
+    }
+
+    .section-heading p {
+        font-size: 14px;
+        line-height: 1.55;
     }
 
     .landing-room-grid {
@@ -1523,7 +1565,21 @@ html[data-theme="dark"] .home-page .landing-room-card {
     .landing-room-content h3 {
         min-height: auto;
         margin-bottom: 4px;
+        font-size: 18px;
+        line-height: 1.25;
+    }
+
+    .landing-room-meta {
+        font-size: 13.5px;
+        line-height: 1.5;
+    }
+
+    .landing-room-price {
         font-size: 17px;
+    }
+
+    .landing-room-price small {
+        font-size: 12px;
     }
 
     .landing-room-footer {
@@ -1543,14 +1599,15 @@ html[data-theme="dark"] .home-page .landing-room-card {
     .landing-room-footer a {
         width: auto;
         min-width: 118px;
-        height: 36px;
+        height: 38px;
         margin-top: 0;
         padding: 0 16px;
-        font-size: 12px;
+        font-size: 13px;
     }
 
     .landing-footer {
         padding: 28px 16px 22px;
+        font-size: 13px;
     }
 
     .landing-footer-links {

@@ -1,4 +1,4 @@
-.theme-toggle {
+﻿.theme-toggle {
     display: block;
     width: 100%;
     margin-top: 12px;
@@ -15,13 +15,13 @@
 }
 
 .theme-toggle::before {
-    content: "☾";
+    content: "\263E";
     font-size: 19px;
     line-height: 1;
 }
 
 .theme-toggle[aria-pressed="true"]::before {
-    content: "☀";
+    content: "\2600";
 }
 
 .theme-toggle:hover {
@@ -517,18 +517,30 @@ html[data-theme="dark"] .inventory-form input:not([type="checkbox"]):not([type="
 html[data-theme="dark"] .inventory-form select,
 html[data-theme="dark"] .inventory-form textarea,
 html[data-theme="dark"] .guest-date-field input,
+html[data-theme="dark"] .guest-date-field select,
 html[data-theme="dark"] .chat-form textarea {
-    border-color: #3a4d41;
-    background: #111a15;
+    border-color: #21342c;
+    background-color: #0d1417;
     color: #e4ece6;
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] .guest-date-field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23dce7df' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 15px 15px;
 }
 
 html[data-theme="dark"] .inventory-form input:focus,
 html[data-theme="dark"] .inventory-form select:focus,
 html[data-theme="dark"] .inventory-form textarea:focus,
 html[data-theme="dark"] .booking-form .form-group input:focus,
-html[data-theme="dark"] .guest-date-field input:focus {
-    background: #152119;
+html[data-theme="dark"] .guest-date-field input:focus,
+html[data-theme="dark"] .guest-date-field select:focus {
+    background-color: #131e22;
+    border-color: #35ed4a;
+    outline: none;
 }
 
 html[data-theme="dark"] .inventory-form-intro,
@@ -1008,9 +1020,9 @@ html[data-theme="dark"] .customer-pick-thumb {
     color: #a6ddb0;
 }
 
-html[data-theme="dark"] body.admin-page button:not(.admin-booking-reject):not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.admin-offer-remove):not(.admin-offer-preset):not(.admin-offer-add-btn):not(.admin-period-tab):not(.admin-cal-nav-btn):not(.admin-cal-today-btn):not(.checkout-confirm-cancel):not(.checkout-confirm-submit):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.monitoring-action-btn):not(.avail-view-tab):not(.avail-cat-tab):not(.avail-nav-btn):not(.avail-day-num):not(.avail-more-btn):not(.avail-week-head):not(.avail-event-pill):not(.avail-agenda-row):not(.avail-btn-approve):not(.avail-btn-reject):not(.admin-form-cancel):not([value="rejected"]),
-html[data-theme="dark"] body.customer-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.checkout-confirm-cancel):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.customer-acc-trigger):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.booking-cancel-submit):not(.monitoring-action-btn):not(.flex-duration-tab):not(.flex-preset-chip),
-html[data-theme="dark"] body.guest-catalog button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip),
+html[data-theme="dark"] body.admin-page button:not(.admin-booking-reject):not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.admin-offer-remove):not(.admin-offer-preset):not(.admin-offer-add-btn):not(.admin-period-tab):not(.admin-cal-nav-btn):not(.admin-cal-today-btn):not(.checkout-confirm-cancel):not(.checkout-confirm-submit):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.monitoring-action-btn):not(.avail-view-tab):not(.avail-cat-tab):not(.avail-nav-btn):not(.avail-day-num):not(.avail-more-btn):not(.avail-week-head):not(.avail-event-pill):not(.avail-agenda-row):not(.avail-btn-approve):not(.avail-btn-reject):not(.admin-form-cancel):not([value="rejected"]):not([data-gallery-control]),
+html[data-theme="dark"] body.customer-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.checkout-confirm-cancel):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.customer-acc-trigger):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.booking-cancel-submit):not(.monitoring-action-btn):not(.flex-duration-tab):not(.flex-preset-chip):not([data-gallery-control]),
+html[data-theme="dark"] body.guest-catalog button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip):not([data-gallery-control]),
 html[data-theme="dark"] body.booking-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip),
 html[data-theme="dark"] body.auth-page button:not(.theme-toggle):not(.google-signin-btn),
 html[data-theme="dark"] body.home-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.hero-arrow):not(.hero-dots button):not(.hero-watch-video):not(.hero-video-close):not(.landing-menu-toggle):not(.landing-mobile-logout),
@@ -1031,9 +1043,9 @@ html[data-theme="dark"] body.home-page .hero-buttons .btn:not(.secondary) {
     color: #06120a !important;
 }
 
-html[data-theme="dark"] body.admin-page button:not(.admin-booking-reject):not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.admin-offer-remove):not(.admin-offer-preset):not(.admin-offer-add-btn):not(.admin-period-tab):not(.admin-cal-nav-btn):not(.admin-cal-today-btn):not(.checkout-confirm-cancel):not(.checkout-confirm-submit):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.monitoring-action-btn):not(.avail-view-tab):not(.avail-cat-tab):not(.avail-nav-btn):not(.avail-day-num):not(.avail-more-btn):not(.avail-week-head):not(.avail-event-pill):not(.avail-agenda-row):not(.avail-btn-approve):not(.avail-btn-reject):not(.admin-form-cancel):not([value="rejected"]):hover,
-html[data-theme="dark"] body.customer-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.checkout-confirm-cancel):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.customer-acc-trigger):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.booking-cancel-submit):not(.monitoring-action-btn):not(.flex-duration-tab):not(.flex-preset-chip):hover,
-html[data-theme="dark"] body.guest-catalog button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip):hover,
+html[data-theme="dark"] body.admin-page button:not(.admin-booking-reject):not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.admin-offer-remove):not(.admin-offer-preset):not(.admin-offer-add-btn):not(.admin-period-tab):not(.admin-cal-nav-btn):not(.admin-cal-today-btn):not(.checkout-confirm-cancel):not(.checkout-confirm-submit):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.monitoring-action-btn):not(.avail-view-tab):not(.avail-cat-tab):not(.avail-nav-btn):not(.avail-day-num):not(.avail-more-btn):not(.avail-week-head):not(.avail-event-pill):not(.avail-agenda-row):not(.avail-btn-approve):not(.avail-btn-reject):not(.admin-form-cancel):not([value="rejected"]):not([data-gallery-control]):hover,
+html[data-theme="dark"] body.customer-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.checkout-confirm-cancel):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.customer-acc-trigger):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.booking-cancel-submit):not(.monitoring-action-btn):not(.flex-duration-tab):not(.flex-preset-chip):not([data-gallery-control]):hover,
+html[data-theme="dark"] body.guest-catalog button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip):not([data-gallery-control]):hover,
 html[data-theme="dark"] body.booking-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip):hover,
 html[data-theme="dark"] body.auth-page button:not(.theme-toggle):not(.google-signin-btn):hover,
 html[data-theme="dark"] body.home-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.hero-arrow):not(.hero-dots button):not(.hero-watch-video):not(.hero-video-close):not(.landing-menu-toggle):not(.landing-mobile-logout):hover,
@@ -1811,6 +1823,7 @@ html:not([data-theme="dark"]) .admin-dashboard-action:not(.is-primary),
 html:not([data-theme="dark"]) .top-profile-dropdown,
 html:not([data-theme="dark"]) .top-notification-dropdown,
 html:not([data-theme="dark"]) .guest-date-field input,
+html:not([data-theme="dark"]) .guest-date-field select,
 html:not([data-theme="dark"]) .admin-form-field input,
 html:not([data-theme="dark"]) .admin-form-field select,
 html:not([data-theme="dark"]) .admin-form-field textarea,
@@ -1851,9 +1864,9 @@ html:not([data-theme="dark"]) .admin-inline-cta:hover {
     border-color: #20E64B;
 }
 
-html:not([data-theme="dark"]) body.admin-page button:not(.admin-booking-reject):not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):not(.admin-offer-remove):not(.admin-offer-preset):not(.admin-offer-add-btn):not(.admin-period-tab):not(.admin-cal-nav-btn):not(.admin-cal-today-btn):not(.checkout-confirm-cancel):not(.checkout-confirm-submit):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.monitoring-action-btn):not(.avail-view-tab):not(.avail-cat-tab):not(.avail-nav-btn):not(.avail-day-num):not(.avail-more-btn):not(.avail-week-head):not(.avail-event-pill):not(.avail-agenda-row):not(.avail-btn-approve):not(.avail-btn-reject):not(.admin-form-cancel):not([value="rejected"]),
-html:not([data-theme="dark"]) body.customer-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.checkout-confirm-cancel):not(.customer-acc-trigger):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.booking-cancel-submit):not(.monitoring-action-btn):not(.flex-duration-tab):not(.flex-preset-chip),
-html:not([data-theme="dark"]) body.guest-catalog button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip),
+html:not([data-theme="dark"]) body.admin-page button:not(.admin-booking-reject):not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):not(.admin-offer-remove):not(.admin-offer-preset):not(.admin-offer-add-btn):not(.admin-period-tab):not(.admin-cal-nav-btn):not(.admin-cal-today-btn):not(.checkout-confirm-cancel):not(.checkout-confirm-submit):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.monitoring-action-btn):not(.avail-view-tab):not(.avail-cat-tab):not(.avail-nav-btn):not(.avail-day-num):not(.avail-more-btn):not(.avail-week-head):not(.avail-event-pill):not(.avail-agenda-row):not(.avail-btn-approve):not(.avail-btn-reject):not(.admin-form-cancel):not([value="rejected"]):not([data-gallery-control]),
+html:not([data-theme="dark"]) body.customer-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.checkout-confirm-cancel):not(.customer-acc-trigger):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.booking-cancel-submit):not(.monitoring-action-btn):not(.flex-duration-tab):not(.flex-preset-chip):not([data-gallery-control]),
+html:not([data-theme="dark"]) body.guest-catalog button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip):not([data-gallery-control]),
 html:not([data-theme="dark"]) body.booking-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip),
 html:not([data-theme="dark"]) body.auth-page button:not(.theme-toggle):not(.google-signin-btn),
 html:not([data-theme="dark"]) body.home-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.hero-arrow):not(.hero-dots button):not(.hero-watch-video):not(.hero-video-close):not(.landing-menu-toggle):not(.landing-mobile-logout),
@@ -1875,9 +1888,9 @@ html:not([data-theme="dark"]) body:not(.home-page) .navbar .login-btn {
     color: #101820 !important;
 }
 
-html:not([data-theme="dark"]) body.admin-page button:not(.admin-booking-reject):not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):not(.admin-offer-remove):not(.admin-offer-preset):not(.admin-offer-add-btn):not(.admin-period-tab):not(.admin-cal-nav-btn):not(.admin-cal-today-btn):not(.checkout-confirm-cancel):not(.checkout-confirm-submit):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.monitoring-action-btn):not(.avail-view-tab):not(.avail-cat-tab):not(.avail-nav-btn):not(.avail-day-num):not(.avail-more-btn):not(.avail-week-head):not(.avail-event-pill):not(.avail-agenda-row):not(.avail-btn-approve):not(.avail-btn-reject):not(.admin-form-cancel):not([value="rejected"]):hover,
-html:not([data-theme="dark"]) body.customer-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.checkout-confirm-cancel):not(.customer-acc-trigger):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.booking-cancel-submit):not(.monitoring-action-btn):not(.flex-duration-tab):not(.flex-preset-chip):hover,
-html:not([data-theme="dark"]) body.guest-catalog button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip):hover,
+html:not([data-theme="dark"]) body.admin-page button:not(.admin-booking-reject):not(.customer-chat-close):not(.theme-toggle):not(.customer-profile-logout):not(.admin-offer-remove):not(.admin-offer-preset):not(.admin-offer-add-btn):not(.admin-period-tab):not(.admin-cal-nav-btn):not(.admin-cal-today-btn):not(.checkout-confirm-cancel):not(.checkout-confirm-submit):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.monitoring-action-btn):not(.avail-view-tab):not(.avail-cat-tab):not(.avail-nav-btn):not(.avail-day-num):not(.avail-more-btn):not(.avail-week-head):not(.avail-event-pill):not(.avail-agenda-row):not(.avail-btn-approve):not(.avail-btn-reject):not(.admin-form-cancel):not([value="rejected"]):not([data-gallery-control]):hover,
+html:not([data-theme="dark"]) body.customer-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.checkout-confirm-cancel):not(.customer-acc-trigger):not(.booking-acc-trigger):not(.booking-mgmt-mobile-toggle):not(.booking-cancel-submit):not(.monitoring-action-btn):not(.flex-duration-tab):not(.flex-preset-chip):not([data-gallery-control]):hover,
+html:not([data-theme="dark"]) body.guest-catalog button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip):not([data-gallery-control]):hover,
 html:not([data-theme="dark"]) body.booking-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.customer-profile-logout):not(.top-notification-button):not(.top-profile-button):not(.profile-theme-toggle):not(.flex-duration-tab):not(.flex-preset-chip):hover,
 html:not([data-theme="dark"]) body.auth-page button:not(.theme-toggle):not(.google-signin-btn):hover,
 html:not([data-theme="dark"]) body.home-page button:not(.customer-chat-close):not(.chatbot-chip):not(.theme-toggle):not(.hero-arrow):not(.hero-dots button):not(.hero-watch-video):not(.hero-video-close):not(.landing-menu-toggle):not(.landing-mobile-logout):hover,
@@ -2418,12 +2431,24 @@ html[data-theme="dark"] body.customer-page .sidebar-nav a.active .sidebar-badge 
     body.admin-page .sidebar-nav a,
     body.customer-page .sidebar-nav a,
     body.admin-page .admin-nav-group > summary,
-    .sidebar-footer-card a {
-        min-height: 40px;
-        padding: 8px 12px;
+    .sidebar-footer-card a,
+    .public-mobile-sidebar .sidebar-nav a {
+        min-height: 44px;
+        padding: 9px 12px;
         border-radius: 10px;
-        font-size: 13px;
+        font-size: 14.5px;
         white-space: normal;
+    }
+
+    .sidebar-section-label {
+        font-size: 10.5px;
+    }
+
+    body.admin-page .top-account-brand-name,
+    body.customer-page .top-account-brand-name {
+        font-size: clamp(14px, 4vw, 16px);
+        letter-spacing: -.01em;
+        white-space: nowrap;
     }
 
     body.admin-page .admin-nav-group {
@@ -2556,10 +2581,10 @@ html[data-theme="dark"] body.customer-page .sidebar-nav a.active .sidebar-badge 
         display: flex;
         align-items: center;
         gap: 10px;
-        min-height: 40px;
-        padding: 8px 12px;
+        min-height: 44px;
+        padding: 9px 12px;
         border-radius: 10px;
-        font-size: 13px;
+        font-size: 14.5px;
         font-weight: 600;
         color: inherit;
         text-decoration: none;
@@ -2729,9 +2754,62 @@ html[data-theme="dark"] body.customer-page .sidebar-nav a.active .sidebar-badge 
         margin-bottom: 16px;
     }
 
-    .admin-requests-heading h1 {
-        margin: 4px 0 6px;
-        font-size: clamp(26px, 7.5vw, 34px);
+    .admin-requests-heading h1,
+    .customer-welcome-banner h1,
+    .guest-catalog-heading h1,
+    .booking-hero h1 {
+        margin: 4px 0 8px;
+        font-size: clamp(23px, 6.6vw, 30px);
+        line-height: 1.18;
+        letter-spacing: -0.025em;
+    }
+
+    .admin-requests-heading p,
+    .customer-welcome-banner p,
+    .guest-catalog-heading > p,
+    .booking-hero p {
+        font-size: 14px;
+        line-height: 1.55;
+    }
+
+    .admin-eyebrow,
+    .guest-catalog-eyebrow {
+        font-size: 11px;
+        letter-spacing: .16em;
+    }
+
+    .customer-panel-header h2,
+    .admin-panel-header h2,
+    .admin-dashboard-card h2 {
+        font-size: 17px;
+        line-height: 1.3;
+    }
+
+    .customer-stat-card span,
+    .admin-kpi-label {
+        font-size: 12px;
+    }
+
+    .customer-stat-card strong {
+        font-size: clamp(20px, 5.5vw, 24px);
+        line-height: 1.2;
+    }
+
+    .customer-stat-card small {
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .auth-page .form-container input,
+    .booking-form-card input:not([type="checkbox"]):not([type="radio"]),
+    .booking-form-card select,
+    .booking-form-card textarea,
+    .customer-message-form textarea,
+    .admin-workflow-form-card input:not([type="checkbox"]):not([type="radio"]),
+    .admin-workflow-form-card select,
+    .admin-workflow-form-card textarea {
+        font-size: 15px;
+        line-height: 1.45;
     }
 
     .customer-welcome-banner,
@@ -2782,12 +2860,14 @@ html[data-theme="dark"] body.customer-page .sidebar-nav a.active .sidebar-badge 
     }
 
     .admin-kpi-value {
-        font-size: 20px;
+        font-size: clamp(18px, 5vw, 21px);
+        line-height: 1.2;
         overflow-wrap: anywhere;
     }
 
     .admin-kpi-meta {
-        font-size: 11px;
+        font-size: 12px;
+        line-height: 1.4;
     }
 
     .customer-welcome-actions a,
@@ -2823,7 +2903,7 @@ html[data-theme="dark"] body.customer-page .sidebar-nav a.active .sidebar-badge 
 
     .guest-catalog-heading {
         width: calc(100% - 24px);
-        padding: 36px 8px 26px;
+        padding: 18px 8px 18px;
     }
 
     .guest-availability-search {
@@ -2832,8 +2912,18 @@ html[data-theme="dark"] body.customer-page .sidebar-nav a.active .sidebar-badge 
     }
 
     .guest-date-field,
-    .guest-availability-search button {
+    .guest-availability-search button,
+    .guest-availability-search a {
         width: 100%;
+        min-height: 44px;
+        justify-content: center;
+        border-radius: 10px;
+    }
+
+    .guest-date-field input,
+    .guest-date-field select {
+        min-height: 44px;
+        font-size: 15px;
     }
 
     .inventory-grid-page .room-container {

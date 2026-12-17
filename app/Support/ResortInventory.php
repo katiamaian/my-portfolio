@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\DB;
 
 final class ResortInventory
 {
+    public const MAX_GALLERY_IMAGES = 6;
+
     private const CATEGORIES = [
         'rooms' => [
             'table' => 'rooms',
@@ -87,5 +89,57 @@ final class ResortInventory
         }
 
         return $clean;
+    }
+
+    /**
+     * Decode stored per-listing gallery image paths into a clean unique list.
+     *
+     * @return array<int, string>
+     */
+    public static function parseGalleryImages(?string $raw): array
+    {
+        if (! \is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+
+        $decoded = json_decode($raw, true);
+        if (! \is_array($decoded)) {
+            return [];
+        }
+
+        $clean = [];
+        foreach ($decoded as $entry) {
+            if (! \is_string($entry)) {
+                continue;
+            }
+            $path = trim($entry);
+            if ($path !== '' && ! \in_array($path, $clean, true)) {
+                $clean[] = $path;
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
+     * Return all displayable images for a listing, with the primary cover image first.
+     *
+     * @return array<int, string>
+     */
+    public static function allImages(object $item): array
+    {
+        $images = [];
+
+        if (\is_string($item->image ?? null) && trim($item->image) !== '') {
+            $images[] = trim($item->image);
+        }
+
+        foreach (self::parseGalleryImages($item->gallery_images ?? null) as $path) {
+            if (! \in_array($path, $images, true)) {
+                $images[] = $path;
+            }
+        }
+
+        return $images;
     }
 }

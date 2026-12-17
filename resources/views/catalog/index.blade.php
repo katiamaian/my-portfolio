@@ -72,16 +72,22 @@
             @php
                 $name = $item->{$nameField};
                 $isAvailable = $item->status === 'available';
+                $allItemImages = \App\Support\ResortInventory::allImages($item);
+                $coverImage = $allItemImages[0] ?? null;
+                $photoCount = count($allItemImages);
             @endphp
             <article class="room-card guest-inventory-card">
                 <div class="guest-card-photo">
-                    @if ($item->image)
-                        <img src="{{ asset($item->image) }}" alt="{{ $name }}">
+                    @if ($coverImage)
+                        <img src="{{ asset($coverImage) }}" alt="{{ $name }}">
                     @else
                         <span class="guest-photo-placeholder" aria-hidden="true">⌂</span>
                         <span class="guest-photo-caption">Your stay awaits</span>
                     @endif
                     <span class="guest-photo-tag">{{ $typeField ? $item->{$typeField} : $category }}</span>
+                    @if ($photoCount > 1)
+                        <span class="listing-photo-count-badge" aria-label="{{ $photoCount }} photos">{{ $photoCount }} photos</span>
+                    @endif
                     <span class="guest-availability-badge {{ $isAvailable ? 'is-available' : 'is-unavailable' }}">
                         <span aria-hidden="true"></span>{{ $isAvailable ? 'Available' : 'Maintenance' }}
                     </span>

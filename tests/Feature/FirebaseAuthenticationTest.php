@@ -22,7 +22,7 @@ class FirebaseAuthenticationTest extends TestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('data-firebase-google-btn', false)
-            ->assertSee(route('firebase.auth'), false)
+            ->assertSee(json_encode(route('firebase.auth')), false)
             ->assertSee('Continue with Google');
 
         $this->get(route('register'))

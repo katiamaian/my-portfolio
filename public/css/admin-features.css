@@ -1612,16 +1612,97 @@
 
     @media (max-width: 760px) {
         .admin-inventory-form-shell {
-            width: calc(100% - 24px);
-            max-width: none;
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 18px 14px 36px;
+            box-sizing: border-box;
+        }
+
+        .admin-inventory-form-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .admin-inventory-form-header > div {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .admin-inventory-form-header .admin-form-cancel {
+            width: auto;
+            align-self: flex-start;
+            padding: 8px 14px;
+            font-size: 12.5px;
         }
 
         .admin-inventory-form-card {
+            width: 100%;
+            max-width: 100%;
             padding: 16px;
+            border-radius: 14px;
+            box-sizing: border-box;
+            overflow-x: hidden;
         }
 
-        .admin-form-metrics {
-            grid-template-columns: 1fr;
+        .admin-inventory-form-card .admin-form-grid,
+        .admin-inventory-form-card .admin-form-metrics {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 12px;
+        }
+
+        .admin-inventory-form-card .admin-form-field,
+        .admin-inventory-form-card .admin-form-wide,
+        .admin-inventory-form-card .admin-pricing-rules-box {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .admin-inventory-form-card .admin-pricing-rules-box {
+            padding: 14px;
+        }
+
+        .admin-inventory-form-card .admin-form-field:empty {
+            display: none;
+        }
+
+        .admin-inventory-form-card .admin-form-field input:not([type="checkbox"]):not([type="radio"]),
+        .admin-inventory-form-card .admin-form-field select,
+        .admin-inventory-form-card .admin-form-field textarea {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .admin-inventory-form-card .admin-form-hint,
+        .admin-inventory-form-card .admin-form-hint a {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .admin-inventory-form-card .admin-offer-add-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .admin-inventory-form-card .admin-offer-add-btn {
+            width: 100%;
+        }
+
+        .admin-inventory-form-card .admin-image-upload-box {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .admin-inventory-form-card .admin-image-file-input {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            flex: 1 1 100%;
         }
 
         .admin-inventory-form-card .admin-form-actions {
@@ -1629,8 +1710,8 @@
             align-items: stretch;
         }
 
-        .admin-form-cancel,
-        .admin-form-submit {
+        .admin-inventory-form-card .admin-form-actions .admin-form-cancel,
+        .admin-inventory-form-card .admin-form-actions .admin-form-submit {
             width: 100%;
             justify-content: center;
         }
@@ -1891,13 +1972,39 @@
         margin-bottom: 16px;
     }
 
+    .booking-history-card-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px 14px;
+    }
+
     .booking-history-dates {
         display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px 20px;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.3fr) minmax(0, .85fr) minmax(0, .55fr);
+        gap: 14px 18px;
         margin: 16px 0;
         padding: 14px 16px;
         border-radius: 12px;
+    }
+
+    .booking-history-dates > div {
+        display: grid;
+        gap: 4px;
+        align-content: start;
+        min-width: 0;
+    }
+
+    .booking-history-dates > div > span {
+        font-size: 11px;
+        letter-spacing: .07em;
+    }
+
+    .booking-history-dates > div > strong {
+        font-size: 13.5px;
+        line-height: 1.35;
+        overflow-wrap: break-word;
     }
 
     .booking-history-card-bottom {
@@ -1907,10 +2014,26 @@
         justify-content: space-between;
         gap: 14px 20px;
         padding-top: 14px;
+        border-top: 1px solid #dde4dc;
+    }
+
+    html[data-theme="dark"] .booking-history-card-bottom {
+        border-top-color: rgba(255, 255, 255, 0.08);
     }
 
     .booking-history-amounts {
+        display: grid;
+        grid-template-columns: auto auto;
+        align-items: baseline;
         gap: 6px 18px;
+    }
+
+    .booking-history-notice {
+        margin-top: 12px;
+        padding: 11px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.45;
     }
 
     .booking-history-status {
@@ -2043,10 +2166,64 @@
         color: #ffffff !important;
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 768px) {
+        .booking-history-card {
+            padding: 16px;
+            border-radius: 14px;
+        }
+
+        .booking-history-card-top h2 {
+            font-size: 18px;
+            line-height: 1.25;
+        }
+
         .booking-history-dates {
-            grid-template-columns: 1fr;
-            gap: 10px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 14px;
+            margin: 14px 0;
+            padding: 13px 14px;
+        }
+
+        .booking-history-card-bottom {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 14px;
+            padding-top: 14px;
+        }
+
+        .booking-history-amounts {
+            width: 100%;
+            grid-template-columns: 1fr auto;
+            gap: 8px 14px;
+        }
+
+        .booking-history-amounts > span {
+            font-size: 11.5px;
+        }
+
+        .booking-history-amounts > strong {
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .booking-history-card .booking-history-actions {
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .booking-history-card .booking-history-actions form,
+        .booking-history-card .booking-history-actions a,
+        .booking-history-card .booking-history-actions button {
+            width: 100%;
+            min-height: 42px;
+            justify-content: center;
+        }
+
+        .booking-extension-row {
+            flex-direction: column;
+            align-items: stretch;
         }
 
         .booking-cancellation-row {

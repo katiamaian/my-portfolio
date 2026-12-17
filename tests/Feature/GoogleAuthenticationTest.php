@@ -15,6 +15,12 @@ class GoogleAuthenticationTest extends TestCase
 
     public function test_login_page_has_a_google_sign_in_link(): void
     {
+        config([
+            'services.firebase.api_key' => null,
+            'services.firebase.auth_domain' => null,
+            'services.firebase.project_id' => null,
+        ]);
+
         $this->get(route('login'))
             ->assertOk()
             ->assertSee(route('google.redirect'), false)

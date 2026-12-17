@@ -9,7 +9,7 @@
     position: relative;
     width: min(100% - 40px, 1080px);
     margin: 0 auto;
-    padding: 72px 20px 40px;
+    padding: 24px 20px 22px;
     text-align: center;
 }
 
@@ -92,18 +92,33 @@
     font-weight: 400;
 }
 
-.guest-date-field input {
-    min-height: 40px;
-    padding: 8px 10px;
+.guest-date-field input,
+.guest-date-field select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
     border: 1px solid #dfe8df;
-    border-radius: 7px;
+    border-radius: 10px;
     background: #fff;
     color: #304837;
     font: inherit;
     font-size: 14px;
+    transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
 }
 
-.guest-date-field input:focus {
+.guest-date-field select {
+    padding-right: 36px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 15px 15px;
+    cursor: pointer;
+}
+
+.guest-date-field input:focus,
+.guest-date-field select:focus {
     border-color: #5c8a6a;
     outline: 3px solid rgba(92, 138, 106, .13);
 }
@@ -535,7 +550,7 @@
 @media (max-width: 768px) {
     .guest-catalog-heading {
         width: min(100% - 28px, 640px);
-        padding: 48px 8px 29px;
+        padding: 18px 8px 18px;
     }
 
     .guest-catalog-heading h1 {
@@ -604,7 +619,7 @@
 .booking-main {
     width: min(100% - 64px, 1120px);
     margin: 0 auto;
-    padding: 34px 0 76px;
+    padding: 22px 0 52px;
 }
 
 .booking-back-link {
@@ -911,7 +926,7 @@
 @media (max-width: 768px) {
     .booking-main {
         width: min(100% - 32px, 560px);
-        padding: 25px 0 45px;
+        padding: 16px 0 36px;
     }
 
     .booking-heading {

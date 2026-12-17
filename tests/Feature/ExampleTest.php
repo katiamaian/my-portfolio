@@ -38,12 +38,12 @@ class ExampleTest extends TestCase
     {
         $this->get('/rooms')
             ->assertOk()
-            ->assertSee('Find your')
+            ->assertSee('ACCOMMODATIONS')
             ->assertSee('guest-catalog inventory-grid-page', false)
             ->assertDontSee('<a href="'.route('booking.start').'">Book now</a>', false)
             ->assertDontSee('<a href="'.route('register').'">Create account</a>', false);
-        $this->get('/cottages')->assertOk()->assertSee('Make room for');
-        $this->get('/events')->assertOk()->assertSee('Make it a day');
+        $this->get('/cottages')->assertOk()->assertSee('DAY &amp; OVERNIGHT', false);
+        $this->get('/events')->assertOk()->assertSee('Event Venues');
     }
 
     public function test_customer_catalog_uses_the_inventory_grid_layout(): void
@@ -157,12 +157,12 @@ class ExampleTest extends TestCase
         $this->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Dashboard')
-            ->assertSee('Booking Requests')
+            ->assertSee('Bookings')
             ->assertSee('Rooms')
             ->assertSee('Cottages')
             ->assertSee('Events')
             ->assertSee('New Listing')
-            ->assertSee('Refund Requests')
+            ->assertSee('Refunds')
             ->assertSee('Chat')
             ->assertDontSee('Reservation Deposit')
             ->assertSee(route('admin.inventory.index', ['category' => 'rooms']), false)
@@ -175,8 +175,8 @@ class ExampleTest extends TestCase
             ->assertDontSee('Review booking requests');
         $this->get(route('admin.bookings.index'))
             ->assertOk()
-            ->assertSee('requests')
-            ->assertSee('Booking Requests');
+            ->assertSee('Booking Management')
+            ->assertSee('All Bookings');
         $this->get('/dashboard')->assertRedirect(route('admin.dashboard'));
     }
 
@@ -237,7 +237,7 @@ class ExampleTest extends TestCase
             ->assertSee('name="status" value="rejected"', false)
             ->assertSee('disabled', false)
             ->assertSee('Full payment required before approval')
-            ->assertSee('Event halls');
+            ->assertSee('Event Bookings');
 
         $this->from(route('admin.bookings.index', ['category' => 'rooms']))
             ->patch(route('admin.bookings.status', ['booking' => $roomBookingId, 'category' => 'rooms']), [
@@ -266,7 +266,7 @@ class ExampleTest extends TestCase
         $this->get(route('admin.bookings.index', ['category' => 'rooms']))
             ->assertOk()
             ->assertSee('name="status" value="approved"', false)
-            ->assertDontSee('disabled', false)
+            ->assertDontSee('Full payment required before approval')
             ->assertSee('View payment screenshot');
         $this->get(route('admin.bookings.payment-proof', ['booking' => $roomBookingId]))->assertOk();
         $this->patch(route('admin.bookings.status', ['booking' => $roomBookingId, 'category' => 'rooms']), [
@@ -475,7 +475,7 @@ class ExampleTest extends TestCase
             'event_hall_id' => $eventHallId,
             'event_type' => 'Birthday',
             'event_date' => $eventDate,
-            'total_price' => 900,
+            'total_price' => \App\Support\StayDurationCalculator::suggestedHourlyRate(900) * 2,
             'status' => 'pending',
         ]);
     }

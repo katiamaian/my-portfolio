@@ -446,49 +446,72 @@
 
     .monitoring-detail-dialog {
         width: min(100%, 480px);
+        max-width: 100%;
         text-align: left;
     }
 
     .monitoring-modal-head {
         display: flex;
+        flex-wrap: wrap;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px 12px;
         margin-bottom: 14px;
+    }
+
+    .monitoring-modal-head > div {
+        min-width: 0;
+        flex: 1 1 180px;
     }
 
     .monitoring-modal-head h2 {
         margin: 4px 0 0;
         font-size: 20px;
+        overflow-wrap: anywhere;
     }
 
     .monitoring-detail-list {
         display: grid;
-        gap: 9px;
+        gap: 8px;
         margin: 0 0 18px;
         padding: 14px;
         border-radius: 12px;
         background: #F2F5F1;
         border: 1px solid #dde4dc;
+        min-width: 0;
     }
 
     .monitoring-detail-list > div {
         display: flex;
+        align-items: baseline;
         justify-content: space-between;
         gap: 12px;
+        min-width: 0;
+        padding-bottom: 7px;
+        border-bottom: 1px solid rgba(16, 24, 32, 0.06);
         font-size: 13px;
+    }
+
+    .monitoring-detail-list > div:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
     }
 
     .monitoring-detail-list dt {
         color: #4b5866;
         font-weight: 600;
+        flex: 0 0 auto;
     }
 
     .monitoring-detail-list dd {
         margin: 0;
+        min-width: 0;
+        flex: 1 1 auto;
         color: #101820;
         font-weight: 700;
         text-align: right;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 
     .monitoring-modal-actions {
@@ -672,6 +695,46 @@
     html[data-theme="dark"] .monitoring-detail-list dd,
     html[data-theme="dark"] .admin-customer-history-stats strong {
         color: #e4ece6;
+    }
+
+    html[data-theme="dark"] .monitoring-detail-list > div {
+        border-bottom-color: rgba(255, 255, 255, 0.07);
+    }
+
+    @media (max-width: 640px) {
+        .monitoring-detail-list {
+            padding: 12px;
+            gap: 8px;
+        }
+
+        .monitoring-detail-list > div {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 2px;
+            font-size: 13px;
+        }
+
+        .monitoring-detail-list dt {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .monitoring-detail-list dd {
+            text-align: left;
+            font-size: 13.5px;
+        }
+
+        .monitoring-modal-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .monitoring-modal-actions > * {
+            width: 100%;
+            min-height: 42px;
+            justify-content: center;
+        }
     }
 
     @media (max-width: 900px) {
