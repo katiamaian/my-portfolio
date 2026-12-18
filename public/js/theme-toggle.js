@@ -95,6 +95,8 @@
 
         var lastCsrfRefreshAt = Date.now();
         var csrfRefreshInFlight = false;
+        var csrfUrlMeta = document.querySelector('meta[name="mpark-csrf-url"]');
+        var csrfEndpoint = (csrfUrlMeta && csrfUrlMeta.getAttribute("content")) || "/csrf-token";
 
         function applyCsrfToken(token) {
             if (!token) {
@@ -121,7 +123,7 @@
             }
             csrfRefreshInFlight = true;
 
-            window.fetch("/csrf-token", {
+            window.fetch(csrfEndpoint, {
                 method: "GET",
                 credentials: "same-origin",
                 cache: "no-store",
@@ -134,9 +136,19 @@
                     return response.ok ? response.json() : null;
                 })
                 .then(function (data) {
-                    if (data && data.token) {
-                        applyCsrfToken(data.token);
-                        lastCsrfRefreshAt = Date.now();
+                    if (data) {
+                        if (document.body.classList.contains("auth-page") && data.authenticated && data.redirect) {
+                            window.location.replace(data.redirect);
+                            return;
+                        }
+                        if ((document.body.classList.contains("admin-page") || document.body.classList.contains("customer-page")) && data.authenticated === false) {
+                            window.location.replace("/login");
+                            return;
+                        }
+                        if (data.token) {
+                            applyCsrfToken(data.token);
+                            lastCsrfRefreshAt = Date.now();
+                        }
                     }
                 })
                 .catch(function () {})
@@ -145,8 +157,72 @@
                 });
         }
 
+        // Prevent Back button from exiting an authenticated dashboard back to Login/Register
+        var isDashboardEntry = (document.body.classList.contains("admin-page") || document.body.classList.contains("customer-page")) &&
+            (/\/(admin\/dashboard|dashboard)\/?$/.test(window.location.pathname));
+        var refPath = "";
+        try {
+            refPath = document.referrer ? new URL(document.referrer).pathname : "";
+        } catch (e) {}
+        var fromNonAccountReferrer = !refPath || refPath === "/" || /\/(login|register|forgot-password|reset-password)\b/i.test(refPath);
+
+        if (document.body.dataset.freshLogin === "1" || (isDashboardEntry && fromNonAccountReferrer)) {
+            try {
+                window.sessionStorage.setItem("mpark-dashboard-guard", "1");
+            } catch (e) {}
+        }
+
+        if (isDashboardEntry) {
+            var guardActive = false;
+            try {
+                guardActive = window.sessionStorage.getItem("mpark-dashboard-guard") === "1";
+            } catch (e) {}
+
+            function armDashboardGuard() {
+                if (!guardActive || !window.history || !window.history.pushState) {
+                    return;
+                }
+                if (!window.history.state || !window.history.state.mparkAuthGuard) {
+                    window.history.pushState({ mparkAuthGuard: true }, "", window.location.href);
+                }
+            }
+
+            if (guardActive && window.history && window.history.pushState) {
+                armDashboardGuard();
+
+                // Re-arm after first tap/touch so mobile browsers (Chrome Android / iOS) honor popstate
+                ["pointerdown", "touchstart", "keydown"].forEach(function (evtName) {
+                    window.addEventListener(evtName, armDashboardGuard, { once: true, passive: true });
+                });
+
+                window.addEventListener("popstate", function () {
+                    var stillActive = false;
+                    try {
+                        stillActive = window.sessionStorage.getItem("mpark-dashboard-guard") === "1";
+                    } catch (e) {}
+
+                    if (stillActive) {
+                        window.history.pushState({ mparkAuthGuard: true }, "", window.location.href);
+                    }
+                });
+            }
+        }
+
+        document.querySelectorAll('form[action*="/logout"]').forEach(function (logoutForm) {
+            logoutForm.addEventListener("submit", function () {
+                try {
+                    window.sessionStorage.removeItem("mpark-dashboard-guard");
+                } catch (e) {}
+            });
+        });
+
         window.addEventListener("pageshow", function (event) {
-            if (event.persisted) {
+            var navEntries = window.performance && window.performance.getEntriesByType
+                ? window.performance.getEntriesByType("navigation")
+                : [];
+            var isBackForward = navEntries.length > 0 && navEntries[0].type === "back_forward";
+
+            if (event.persisted || isBackForward || document.body.classList.contains("auth-page")) {
                 refreshCsrfToken();
             }
         });

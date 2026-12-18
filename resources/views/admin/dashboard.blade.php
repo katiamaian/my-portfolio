@@ -17,11 +17,19 @@
         <div>
             <span class="admin-eyebrow">OVERVIEW</span>
             <h1>Admin <em>dashboard</em></h1>
-            <p>Track reservations, verified revenue, check-outs, and guest messages.</p>
+            <p>Track revenue, pending approvals, live stays, availability, and guest messages in order.</p>
         </div>
+        <nav class="admin-dashboard-jumps" aria-label="Dashboard sections">
+            <a href="#dashboard-analytics">Analytics</a>
+            <a href="#dashboard-queues">Queues &amp; Snapshot</a>
+            <a href="#live-booking-monitoring">Live Monitor</a>
+            <a href="#booking-availability-calendar">Availability</a>
+            <a href="#dashboard-activity">Check-outs &amp; Inbox</a>
+        </nav>
     </header>
 
-    <section class="admin-calendar-bar" aria-label="Dashboard calendar date filter" data-calendar-filter>
+    {{-- 00. Period Filter & KPIs --}}
+    <section id="dashboard-overview" class="admin-calendar-bar" aria-label="Dashboard calendar date filter" data-calendar-filter>
         <div class="admin-calendar-bar-top">
             <div class="admin-calendar-periods" role="tablist" aria-label="Analytics time period">
                 @foreach (['day' => 'Day', 'week' => 'Week', 'month' => 'Month'] as $periodKey => $periodLabel)
@@ -127,6 +135,286 @@
         </a>
     </section>
 
+    {{-- 01. Revenue & Booking Analytics --}}
+    <div id="dashboard-analytics" class="admin-dashboard-section-label">
+        <span>01 &middot; Analytics &amp; Revenue</span>
+        <i aria-hidden="true"></i>
+    </div>
+
+    <section class="admin-dashboard-card admin-panel admin-dynamic-chart-panel" aria-label="Selected period breakdown chart">
+        <div class="admin-panel-header">
+            <div>
+                <span class="admin-panel-eyebrow" data-dynamic-eyebrow>
+                    {{ $filter['period'] === 'day' ? 'HOURLY BREAKDOWN' : ($filter['period'] === 'week' ? 'MONDAY – SUNDAY BREAKDOWN' : 'DAILY MONTH BREAKDOWN') }}
+                </span>
+                <h2 data-dynamic-title>
+                    {{ $filter['period'] === 'day' ? 'Hourly activity' : ($filter['period'] === 'week' ? 'Daily activity (Mon–Sun)' : 'Daily activity') }} &middot; {{ $filter['label'] }}
+                </h2>
+            </div>
+            <span class="admin-panel-pill" data-dynamic-pill>Period net: ₱{{ number_format($kpis['net_revenue'], 2) }}</span>
+        </div>
+
+        <div
+            class="admin-bar-chart is-dynamic is-{{ $filter['period'] }}"
+            data-dynamic-chart
+            role="img"
+            aria-label="Revenue and booking breakdown for selected period"
+        >
+            @foreach ($dynamicSeries as $slot)
+                <div class="admin-bar-col {{ $slot['revenue'] > 0 ? 'is-nonzero' : 'is-zero' }}" style="--bar-index: {{ $loop->index }};" title="{{ $slot['full_label'] }}: ₱{{ number_format($slot['revenue'], 2) }} ({{ $slot['bookings'] }} bookings)">
+                    <span class="admin-bar-amount">{{ $slot['revenue'] >= 1000 ? '₱'.number_format($slot['revenue'] / 1000, 1).'k' : ($slot['revenue'] > 0 ? '₱'.number_format($slot['revenue'], 0) : ($filter['period'] === 'month' || $filter['period'] === 'day' ? '' : '₱0')) }}</span>
+                    <div class="admin-bar-track">
+                        <div class="admin-bar-fill" style="height: {{ $slot['revenue_pct'] }}%"></div>
+                    </div>
+                    <strong class="admin-bar-label">{{ $slot['short_label'] ?? $slot['label'] }}</strong>
+                    <small class="admin-bar-count">{{ $filter['period'] === 'week' ? $slot['bookings'].' '.\Illuminate\Support\Str::plural('bk', $slot['bookings']) : ($slot['bookings'] > 0 ? $slot['bookings'].'b' : '') }}</small>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    <section class="admin-dashboard-grid" aria-label="Weekly and monthly revenue analytics">
+        <article class="admin-dashboard-card admin-panel">
+            <div class="admin-panel-header">
+                <div>
+                    <span class="admin-panel-eyebrow">6-WEEK TREND</span>
+                    <h2>Weekly revenue</h2>
+                </div>
+                <span class="admin-panel-pill" data-weekly-pill>Selected week: ₱{{ number_format($kpis['this_week_revenue'], 2) }}</span>
+            </div>
+
+            <div class="admin-bar-chart" data-weekly-chart role="img" aria-label="Weekly paid revenue over 6 weeks">
+                @foreach ($weeklySeries as $week)
+                    <div class="admin-bar-col {{ $week['revenue'] > 0 ? 'is-nonzero' : 'is-zero' }}" style="--bar-index: {{ $loop->index }};" title="{{ $week['full_label'] }}: ₱{{ number_format($week['revenue'], 2) }} ({{ $week['bookings'] }} bookings)">
+                        <span class="admin-bar-amount">₱{{ $week['revenue'] >= 1000 ? number_format($week['revenue'] / 1000, 1).'k' : number_format($week['revenue'], 0) }}</span>
+                        <div class="admin-bar-track">
+                            <div class="admin-bar-fill" style="height: {{ $week['revenue_pct'] }}%"></div>
+                        </div>
+                        <strong class="admin-bar-label">{{ $week['label'] }}</strong>
+                        <small class="admin-bar-count">{{ $week['bookings'] }} {{ \Illuminate\Support\Str::plural('bk', $week['bookings']) }}</small>
+                    </div>
+                @endforeach
+            </div>
+        </article>
+
+        <article class="admin-dashboard-card admin-panel">
+            <div class="admin-panel-header">
+                <div>
+                    <span class="admin-panel-eyebrow">6-MONTH TREND</span>
+                    <h2>Monthly revenue</h2>
+                </div>
+                <span class="admin-panel-pill" data-monthly-pill>Selected month: ₱{{ number_format($kpis['this_month_revenue'], 2) }}</span>
+            </div>
+
+            <div class="admin-bar-chart" data-monthly-chart role="img" aria-label="Monthly paid revenue over 6 months">
+                @foreach ($monthlySeries as $month)
+                    <div class="admin-bar-col {{ $month['revenue'] > 0 ? 'is-nonzero' : 'is-zero' }}" style="--bar-index: {{ $loop->index }};" title="{{ $month['full_label'] }}: ₱{{ number_format($month['revenue'], 2) }} ({{ $month['bookings'] }} bookings)">
+                        <span class="admin-bar-amount">₱{{ $month['revenue'] >= 1000 ? number_format($month['revenue'] / 1000, 1).'k' : number_format($month['revenue'], 0) }}</span>
+                        <div class="admin-bar-track">
+                            <div class="admin-bar-fill" style="height: {{ $month['revenue_pct'] }}%"></div>
+                        </div>
+                        <strong class="admin-bar-label">{{ $month['label'] }}</strong>
+                        <small class="admin-bar-count">{{ $month['bookings'] }} {{ \Illuminate\Support\Str::plural('bk', $month['bookings']) }}</small>
+                    </div>
+                @endforeach
+            </div>
+        </article>
+    </section>
+
+    <section class="admin-dashboard-card admin-panel admin-category-panel" aria-label="Bookings breakdown by category">
+        <div class="admin-panel-header">
+            <div>
+                <span class="admin-panel-eyebrow">BY CATEGORY</span>
+                <h2>Bookings breakdown</h2>
+            </div>
+            <a class="admin-panel-link" href="{{ route('admin.bookings.index') }}">View all</a>
+        </div>
+
+        <div class="admin-category-list is-horizontal" data-category-breakdown>
+            @foreach ($categoryBreakdown as $row)
+                <div class="admin-category-row" style="--bar-index: {{ $loop->index }};">
+                    <div class="admin-category-meta">
+                        <strong>{{ $row['label'] }}</strong>
+                        <span>{{ $row['count'] }} {{ \Illuminate\Support\Str::plural('booking', $row['count']) }} ({{ $row['share'] }}%) &middot; ₱{{ number_format($row['approved_total'], 2) }} approved</span>
+                    </div>
+                    <div class="admin-progress-track">
+                        <div class="admin-progress-fill" style="width: {{ $row['share'] }}%"></div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- 02. Action Queues, Schedule & Period Snapshot --}}
+    <div id="dashboard-queues" class="admin-dashboard-section-label">
+        <span>02 &middot; Action Queues &amp; Schedule</span>
+        <i aria-hidden="true"></i>
+    </div>
+
+    <section class="admin-dashboard-grid" aria-label="Pending reviews and scheduled stays">
+        <article class="admin-dashboard-card admin-panel">
+            <div class="admin-panel-header">
+                <div>
+                    <span class="admin-panel-eyebrow">NEEDS ATTENTION</span>
+                    <h2>Pending approvals &amp; refunds</h2>
+                </div>
+                <a class="admin-panel-link" href="{{ route('admin.refunds.index') }}">Refund queue</a>
+            </div>
+
+            <div data-pending-container>
+                @if ($pendingBookings->isEmpty() && $pendingRefunds->isEmpty())
+                    <p class="admin-panel-empty">No pending booking or refund requests in this period.</p>
+                @else
+                    <ul class="admin-activity-list">
+                        @foreach ($pendingBookings as $booking)
+                            <li class="admin-activity-item">
+                                <div>
+                                    <span class="admin-queue-tag">Booking</span>
+                                    <strong>{{ $booking->item_name ?? 'Resort item' }}</strong>
+                                    <p>
+                                        {{ $booking->customer_name ?? 'Guest' }} &middot; ₱{{ number_format((float) $booking->total_price, 2) }}
+                                        @if ($booking->payment_proof_path)
+                                            &middot; <a class="admin-inline-link" href="{{ route('admin.bookings.payment-proof', ['booking' => $booking->id]) }}" target="_blank" rel="noopener">Proof</a>
+                                        @endif
+                                    </p>
+                                </div>
+                                <a class="admin-inline-cta" href="{{ route('admin.bookings.index') }}">Review</a>
+                            </li>
+                        @endforeach
+
+                        @foreach ($pendingRefunds as $refund)
+                            <li class="admin-activity-item">
+                                <div>
+                                    <span class="admin-queue-tag is-refund">Refund</span>
+                                    <strong>{{ $refund->item_name ?? 'Booking refund' }}</strong>
+                                    <p>{{ $refund->customer_name ?? 'Guest' }} &middot; Requested ₱{{ number_format((float) $refund->requested_amount, 2) }}</p>
+                                </div>
+                                <a class="admin-inline-cta" href="{{ route('admin.refunds.index') }}">Review</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </article>
+
+        <article class="admin-dashboard-card admin-panel">
+            <div class="admin-panel-header">
+                <div>
+                    <span class="admin-panel-eyebrow">OPERATIONS</span>
+                    <h2>Scheduled stays &amp; events</h2>
+                </div>
+                <a class="admin-panel-link" href="{{ route('admin.bookings.index') }}">All bookings</a>
+            </div>
+
+            <div data-schedule-container>
+                @if ($upcomingBookings->isEmpty())
+                    <p class="admin-panel-empty">No approved check-ins or events scheduled in this period.</p>
+                @else
+                    <ul class="admin-activity-list">
+                        @foreach ($upcomingBookings as $booking)
+                            <li class="admin-activity-item">
+                                <div>
+                                    <strong>{{ $booking->item_name ?? 'Resort booking' }}</strong>
+                                    <p>{{ $booking->customer_name ?? 'Guest' }} &middot; {{ $booking->guests }} {{ \Illuminate\Support\Str::plural('guest', $booking->guests) }}</p>
+                                </div>
+                                <div class="admin-activity-meta">
+                                    @if ($booking->event_hall_id)
+                                        <span class="admin-badge">{{ \Illuminate\Support\Carbon::parse($booking->event_date)->format('M j, Y') }}</span>
+                                        <small>{{ substr((string) $booking->start_time, 0, 5) }}–{{ substr((string) $booking->end_time, 0, 5) }}</small>
+                                    @else
+                                        <span class="admin-badge">{{ \Illuminate\Support\Carbon::parse($booking->check_in)->format('M j') }} – {{ \Illuminate\Support\Carbon::parse($booking->check_out)->format('M j, Y') }}</span>
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </article>
+    </section>
+
+    <section class="admin-dashboard-grid" aria-label="Period snapshot and top booked inventory">
+        <article class="admin-dashboard-card admin-panel">
+            <div class="admin-panel-header">
+                <div>
+                    <span class="admin-panel-eyebrow">PERIOD SNAPSHOT</span>
+                    <h2>Resort activity &amp; payments</h2>
+                </div>
+                <span class="admin-panel-pill" data-snapshot-pill>{{ $filter['label'] }}</span>
+            </div>
+
+            <div class="admin-snapshot-grid">
+                <div class="admin-snapshot-stat">
+                    <span>Check-ins</span>
+                    <strong data-snap="check_ins">{{ $todaySnapshot['check_ins'] }}</strong>
+                </div>
+                <div class="admin-snapshot-stat">
+                    <span>Check-outs</span>
+                    <strong data-snap="check_outs">{{ $todaySnapshot['check_outs'] }}</strong>
+                </div>
+                <div class="admin-snapshot-stat">
+                    <span>Events</span>
+                    <strong data-snap="events">{{ $todaySnapshot['events'] }}</strong>
+                </div>
+                <div class="admin-snapshot-stat">
+                    <span>Proofs to verify</span>
+                    <strong data-snap="pending_verification">{{ $paymentCounts['pending_verification'] }}</strong>
+                </div>
+                <div class="admin-snapshot-stat">
+                    <span>Paid bookings</span>
+                    <strong data-snap="paid">{{ $paymentCounts['paid'] }}</strong>
+                </div>
+                <div class="admin-snapshot-stat">
+                    <span>Refunded / partial</span>
+                    <strong data-snap="refunded">{{ $paymentCounts['refunded'] }}</strong>
+                </div>
+            </div>
+
+            <div class="admin-video-status-bar">
+                <div>
+                    <span class="admin-panel-eyebrow">LANDING PROMO VIDEO</span>
+                    <strong>{{ $promoVideo ? $promoVideo->title : 'No promo video set' }}</strong>
+                </div>
+                <a class="admin-inline-cta" href="{{ route('admin.video.edit') }}">{{ $promoVideo ? 'Manage video' : 'Add video' }}</a>
+            </div>
+        </article>
+
+        <article class="admin-dashboard-card admin-panel">
+            <div class="admin-panel-header">
+                <div>
+                    <span class="admin-panel-eyebrow">POPULAR INVENTORY</span>
+                    <h2>Most booked units</h2>
+                </div>
+                <a class="admin-panel-link" href="{{ route('admin.inventory.index', ['category' => 'rooms']) }}">Catalog</a>
+            </div>
+
+            <div data-top-listings-container>
+                @if ($topListings->isEmpty())
+                    <p class="admin-panel-empty">No bookings recorded in this period.</p>
+                @else
+                    <ul class="admin-activity-list">
+                        @foreach ($topListings as $listing)
+                            <li class="admin-activity-item">
+                                <div>
+                                    <span class="admin-queue-tag">{{ $listing->category_label }}</span>
+                                    <strong>{{ $listing->item_name ?? 'Resort unit' }}</strong>
+                                    <p>₱{{ number_format((float) $listing->approved_revenue, 2) }} approved revenue</p>
+                                </div>
+                                <span class="admin-badge">{{ $listing->booking_count }} {{ \Illuminate\Support\Str::plural('booking', $listing->booking_count) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </article>
+    </section>
+
+    {{-- 03. Live Monitoring & Real-Time Calendar --}}
+    <div id="dashboard-operations" class="admin-dashboard-section-label">
+        <span>03 &middot; Live Monitoring &amp; Calendar</span>
+        <i aria-hidden="true"></i>
+    </div>
+
     <section
         id="live-booking-monitoring"
         class="admin-dashboard-card admin-panel monitoring-section"
@@ -163,33 +451,6 @@
 
         <script type="application/json" data-monitoring-initial>@json($monitoring)</script>
     </section>
-
-    <div class="checkout-confirm-modal" id="monitoring-booking-modal" role="dialog" aria-modal="true" aria-labelledby="monitoring-modal-title" hidden>
-        <div class="checkout-confirm-backdrop" data-monitoring-modal-close></div>
-        <div class="checkout-confirm-dialog monitoring-detail-dialog">
-            <div class="monitoring-modal-head">
-                <div>
-                    <span class="checkout-confirm-eyebrow" data-modal-field="reference">BK-00000</span>
-                    <h2 id="monitoring-modal-title" data-modal-field="unit">Booking Details</h2>
-                </div>
-                <span class="monitoring-status-badge" data-modal-field="status">Ongoing</span>
-            </div>
-            <dl class="monitoring-detail-list">
-                <div><dt>Customer</dt><dd data-modal-field="customer">-</dd></div>
-                <div><dt>Contact</dt><dd data-modal-field="contact">-</dd></div>
-                <div><dt>Unit &amp; Guests</dt><dd data-modal-field="unit_details">-</dd></div>
-                <div><dt>Schedule</dt><dd data-modal-field="schedule">-</dd></div>
-                <div><dt>Total Price</dt><dd data-modal-field="total">₱0.00</dd></div>
-                <div><dt>Payment</dt><dd data-modal-field="payment">-</dd></div>
-            </dl>
-            <div class="monitoring-modal-actions">
-                <a class="admin-form-cancel" href="#" target="_blank" rel="noopener" data-modal-proof-link hidden>Payment Proof</a>
-                <a class="admin-form-cancel" href="#" data-modal-profile-link>View Profile</a>
-                <a class="admin-form-cancel" href="#" data-modal-contact-link>Contact Customer</a>
-                <button class="checkout-confirm-cancel" type="button" data-monitoring-modal-close>Close</button>
-            </div>
-        </div>
-    </div>
 
     <section
         id="booking-availability-calendar"
@@ -328,346 +589,11 @@
         <script type="application/json" data-avail-cal-initial>@json($calendar)</script>
     </section>
 
-    <div class="checkout-confirm-modal" id="cal-event-modal" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title" hidden>
-        <div class="checkout-confirm-backdrop" data-cal-modal-close></div>
-        <div class="checkout-confirm-dialog avail-event-dialog">
-            <div class="avail-modal-head">
-                <div class="avail-modal-person">
-                    <span class="monitoring-avatar" data-cal-modal-avatar>G</span>
-                    <div>
-                        <span class="checkout-confirm-eyebrow" data-cal-modal-field="reference">BK-00000</span>
-                        <h2 id="cal-modal-title" data-cal-modal-field="customer_name">Customer</h2>
-                        <small data-cal-modal-field="contact"></small>
-                    </div>
-                </div>
-                <span class="avail-status-pill" data-cal-modal-status>Confirmed</span>
-            </div>
-
-            <div class="avail-modal-feedback" data-cal-modal-feedback hidden></div>
-
-            <dl class="monitoring-detail-list">
-                <div><dt>Category</dt><dd data-cal-modal-field="category_label">-</dd></div>
-                <div><dt>Reserved Facility</dt><dd data-cal-modal-field="facility_name">-</dd></div>
-                <div><dt>Stay Duration</dt><dd data-cal-modal-field="duration_label">-</dd></div>
-                <div><dt>Booking Date</dt><dd data-cal-modal-field="booking_date">-</dd></div>
-                <div><dt>Check-In / Start</dt><dd data-cal-modal-field="starts_at_label">-</dd></div>
-                <div><dt>Expected Checkout</dt><dd data-cal-modal-field="ends_at_label">-</dd></div>
-                <div><dt>Arrival Check-In</dt><dd data-cal-modal-field="checkin_state">-</dd></div>
-                <div><dt>Guests</dt><dd data-cal-modal-field="guests">-</dd></div>
-                <div><dt>Payment Status</dt><dd data-cal-modal-field="payment_status">-</dd></div>
-                <div><dt>Total Price</dt><dd data-cal-modal-field="total_price">₱0.00</dd></div>
-            </dl>
-
-            <form class="avail-edit-form" data-cal-edit-form hidden>
-                <div class="avail-edit-grid">
-                    <div class="avail-edit-field avail-edit-wide">
-                        <label for="cal-edit-facility">Facility</label>
-                        <select id="cal-edit-facility" name="facility" required data-cal-edit-facility></select>
-                    </div>
-                    <div class="avail-edit-field" data-cal-edit-stay-wrap>
-                        <label for="cal-edit-checkin">Check-in date</label>
-                        <input id="cal-edit-checkin" type="date" name="check_in" data-cal-edit-checkin>
-                    </div>
-                    <div class="avail-edit-field" data-cal-edit-stay-wrap>
-                        <label for="cal-edit-checkout">Check-out date</label>
-                        <input id="cal-edit-checkout" type="date" name="check_out" data-cal-edit-checkout>
-                    </div>
-                    <div class="avail-edit-field" data-cal-edit-event-wrap hidden>
-                        <label for="cal-edit-eventdate">Event date</label>
-                        <input id="cal-edit-eventdate" type="date" name="event_date" data-cal-edit-eventdate>
-                    </div>
-                    <div class="avail-edit-field" data-cal-edit-event-wrap hidden>
-                        <label for="cal-edit-starttime">Start time</label>
-                        <input id="cal-edit-starttime" type="time" name="start_time" data-cal-edit-starttime>
-                    </div>
-                    <div class="avail-edit-field" data-cal-edit-event-wrap hidden>
-                        <label for="cal-edit-endtime">End time</label>
-                        <input id="cal-edit-endtime" type="time" name="end_time" data-cal-edit-endtime>
-                    </div>
-                    <div class="avail-edit-field">
-                        <label for="cal-edit-guests">Guests</label>
-                        <input id="cal-edit-guests" type="number" name="guests" min="1" max="10000" required data-cal-edit-guests>
-                    </div>
-                </div>
-                <div class="avail-edit-actions">
-                    <button type="button" class="admin-form-cancel" data-cal-edit-cancel>Back</button>
-                    <button type="submit" class="avail-btn-approve" data-cal-edit-save>Save Reservation</button>
-                </div>
-            </form>
-
-            <div class="avail-modal-actions" data-cal-modal-actions>
-                <a class="admin-form-cancel" href="#" data-cal-action-view>View Booking Details</a>
-                <button type="button" class="avail-btn-approve" data-cal-action-approve hidden>Approve Booking</button>
-                <button type="button" class="avail-btn-approve" data-cal-action-checkin hidden>Confirm Arrival (Check In)</button>
-                <button type="button" class="avail-btn-reject" data-cal-action-reject hidden>Reject Booking</button>
-                <button type="button" class="admin-form-cancel" data-cal-action-edit hidden>Edit Reservation</button>
-                <button type="button" class="avail-btn-reject" data-cal-action-cancel hidden>Cancel Booking</button>
-                <button type="button" class="admin-form-cancel" data-cal-modal-close>Close</button>
-            </div>
-        </div>
+    {{-- 04. Check-outs, Customer Inbox & Inventory Health --}}
+    <div id="dashboard-activity" class="admin-dashboard-section-label">
+        <span>04 &middot; Check-outs, Inbox &amp; Maintenance</span>
+        <i aria-hidden="true"></i>
     </div>
-
-    <section class="admin-dashboard-card admin-panel admin-dynamic-chart-panel" aria-label="Selected period breakdown chart">
-        <div class="admin-panel-header">
-            <div>
-                <span class="admin-panel-eyebrow" data-dynamic-eyebrow>
-                    {{ $filter['period'] === 'day' ? 'HOURLY BREAKDOWN' : ($filter['period'] === 'week' ? 'MONDAY – SUNDAY BREAKDOWN' : 'DAILY MONTH BREAKDOWN') }}
-                </span>
-                <h2 data-dynamic-title>
-                    {{ $filter['period'] === 'day' ? 'Hourly activity' : ($filter['period'] === 'week' ? 'Daily activity (Mon–Sun)' : 'Daily activity') }} &middot; {{ $filter['label'] }}
-                </h2>
-            </div>
-            <span class="admin-panel-pill" data-dynamic-pill>Period net: ₱{{ number_format($kpis['net_revenue'], 2) }}</span>
-        </div>
-
-        <div
-            class="admin-bar-chart is-dynamic is-{{ $filter['period'] }}"
-            data-dynamic-chart
-            role="img"
-            aria-label="Revenue and booking breakdown for selected period"
-        >
-            @foreach ($dynamicSeries as $slot)
-                <div class="admin-bar-col {{ $slot['revenue'] > 0 ? 'is-nonzero' : 'is-zero' }}" title="{{ $slot['full_label'] }}: ₱{{ number_format($slot['revenue'], 2) }} ({{ $slot['bookings'] }} bookings)">
-                    <span class="admin-bar-amount">{{ $slot['revenue'] >= 1000 ? '₱'.number_format($slot['revenue'] / 1000, 1).'k' : ($slot['revenue'] > 0 ? '₱'.number_format($slot['revenue'], 0) : ($filter['period'] === 'month' || $filter['period'] === 'day' ? '' : '₱0')) }}</span>
-                    <div class="admin-bar-track">
-                        <div class="admin-bar-fill" style="height: {{ $slot['revenue_pct'] }}%"></div>
-                    </div>
-                    <strong class="admin-bar-label">{{ $slot['short_label'] ?? $slot['label'] }}</strong>
-                    <small class="admin-bar-count">{{ $filter['period'] === 'week' ? $slot['bookings'].' '.\Illuminate\Support\Str::plural('bk', $slot['bookings']) : ($slot['bookings'] > 0 ? $slot['bookings'].'b' : '') }}</small>
-                </div>
-            @endforeach
-        </div>
-    </section>
-
-    <section class="admin-dashboard-grid" aria-label="Weekly and monthly revenue analytics">
-        <article class="admin-dashboard-card admin-panel">
-            <div class="admin-panel-header">
-                <div>
-                    <span class="admin-panel-eyebrow">6-WEEK TREND</span>
-                    <h2>Weekly revenue</h2>
-                </div>
-                <span class="admin-panel-pill" data-weekly-pill>Selected week: ₱{{ number_format($kpis['this_week_revenue'], 2) }}</span>
-            </div>
-
-            <div class="admin-bar-chart" data-weekly-chart role="img" aria-label="Weekly paid revenue over 6 weeks">
-                @foreach ($weeklySeries as $week)
-                    <div class="admin-bar-col {{ $week['revenue'] > 0 ? 'is-nonzero' : 'is-zero' }}" title="{{ $week['full_label'] }}: ₱{{ number_format($week['revenue'], 2) }} ({{ $week['bookings'] }} bookings)">
-                        <span class="admin-bar-amount">₱{{ $week['revenue'] >= 1000 ? number_format($week['revenue'] / 1000, 1).'k' : number_format($week['revenue'], 0) }}</span>
-                        <div class="admin-bar-track">
-                            <div class="admin-bar-fill" style="height: {{ $week['revenue_pct'] }}%"></div>
-                        </div>
-                        <strong class="admin-bar-label">{{ $week['label'] }}</strong>
-                        <small class="admin-bar-count">{{ $week['bookings'] }} {{ \Illuminate\Support\Str::plural('bk', $week['bookings']) }}</small>
-                    </div>
-                @endforeach
-            </div>
-        </article>
-
-        <article class="admin-dashboard-card admin-panel">
-            <div class="admin-panel-header">
-                <div>
-                    <span class="admin-panel-eyebrow">6-MONTH TREND</span>
-                    <h2>Monthly revenue</h2>
-                </div>
-                <span class="admin-panel-pill" data-monthly-pill>Selected month: ₱{{ number_format($kpis['this_month_revenue'], 2) }}</span>
-            </div>
-
-            <div class="admin-bar-chart" data-monthly-chart role="img" aria-label="Monthly paid revenue over 6 months">
-                @foreach ($monthlySeries as $month)
-                    <div class="admin-bar-col {{ $month['revenue'] > 0 ? 'is-nonzero' : 'is-zero' }}" title="{{ $month['full_label'] }}: ₱{{ number_format($month['revenue'], 2) }} ({{ $month['bookings'] }} bookings)">
-                        <span class="admin-bar-amount">₱{{ $month['revenue'] >= 1000 ? number_format($month['revenue'] / 1000, 1).'k' : number_format($month['revenue'], 0) }}</span>
-                        <div class="admin-bar-track">
-                            <div class="admin-bar-fill" style="height: {{ $month['revenue_pct'] }}%"></div>
-                        </div>
-                        <strong class="admin-bar-label">{{ $month['label'] }}</strong>
-                        <small class="admin-bar-count">{{ $month['bookings'] }} {{ \Illuminate\Support\Str::plural('bk', $month['bookings']) }}</small>
-                    </div>
-                @endforeach
-            </div>
-        </article>
-    </section>
-
-    <section class="admin-dashboard-card admin-panel admin-category-panel" aria-label="Bookings breakdown by category">
-        <div class="admin-panel-header">
-            <div>
-                <span class="admin-panel-eyebrow">BY CATEGORY</span>
-                <h2>Bookings breakdown</h2>
-            </div>
-            <a class="admin-panel-link" href="{{ route('admin.bookings.index') }}">View all</a>
-        </div>
-
-        <div class="admin-category-list is-horizontal" data-category-breakdown>
-            @foreach ($categoryBreakdown as $row)
-                <div class="admin-category-row">
-                    <div class="admin-category-meta">
-                        <strong>{{ $row['label'] }}</strong>
-                        <span>{{ $row['count'] }} {{ \Illuminate\Support\Str::plural('booking', $row['count']) }} ({{ $row['share'] }}%) &middot; ₱{{ number_format($row['approved_total'], 2) }} approved</span>
-                    </div>
-                    <div class="admin-progress-track">
-                        <div class="admin-progress-fill" style="width: {{ $row['share'] }}%"></div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </section>
-
-    <section class="admin-dashboard-grid" aria-label="Schedule and pending reviews">
-        <article class="admin-dashboard-card admin-panel">
-            <div class="admin-panel-header">
-                <div>
-                    <span class="admin-panel-eyebrow">OPERATIONS</span>
-                    <h2>Scheduled stays &amp; events</h2>
-                </div>
-                <a class="admin-panel-link" href="{{ route('admin.bookings.index') }}">All bookings</a>
-            </div>
-
-            <div data-schedule-container>
-                @if ($upcomingBookings->isEmpty())
-                    <p class="admin-panel-empty">No approved check-ins or events scheduled in this period.</p>
-                @else
-                    <ul class="admin-activity-list">
-                        @foreach ($upcomingBookings as $booking)
-                            <li class="admin-activity-item">
-                                <div>
-                                    <strong>{{ $booking->item_name ?? 'Resort booking' }}</strong>
-                                    <p>{{ $booking->customer_name ?? 'Guest' }} &middot; {{ $booking->guests }} {{ \Illuminate\Support\Str::plural('guest', $booking->guests) }}</p>
-                                </div>
-                                <div class="admin-activity-meta">
-                                    @if ($booking->event_hall_id)
-                                        <span class="admin-badge">{{ \Illuminate\Support\Carbon::parse($booking->event_date)->format('M j, Y') }}</span>
-                                        <small>{{ substr((string) $booking->start_time, 0, 5) }}–{{ substr((string) $booking->end_time, 0, 5) }}</small>
-                                    @else
-                                        <span class="admin-badge">{{ \Illuminate\Support\Carbon::parse($booking->check_in)->format('M j') }} – {{ \Illuminate\Support\Carbon::parse($booking->check_out)->format('M j, Y') }}</span>
-                                    @endif
-                                </div>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-        </article>
-
-        <article class="admin-dashboard-card admin-panel">
-            <div class="admin-panel-header">
-                <div>
-                    <span class="admin-panel-eyebrow">NEEDS ATTENTION</span>
-                    <h2>Pending approvals &amp; refunds</h2>
-                </div>
-                <a class="admin-panel-link" href="{{ route('admin.refunds.index') }}">Refund queue</a>
-            </div>
-
-            <div data-pending-container>
-                @if ($pendingBookings->isEmpty() && $pendingRefunds->isEmpty())
-                    <p class="admin-panel-empty">No pending booking or refund requests in this period.</p>
-                @else
-                    <ul class="admin-activity-list">
-                        @foreach ($pendingBookings as $booking)
-                            <li class="admin-activity-item">
-                                <div>
-                                    <span class="admin-queue-tag">Booking</span>
-                                    <strong>{{ $booking->item_name ?? 'Resort item' }}</strong>
-                                    <p>
-                                        {{ $booking->customer_name ?? 'Guest' }} &middot; ₱{{ number_format((float) $booking->total_price, 2) }}
-                                        @if ($booking->payment_proof_path)
-                                            &middot; <a class="admin-inline-link" href="{{ route('admin.bookings.payment-proof', ['booking' => $booking->id]) }}" target="_blank" rel="noopener">Proof</a>
-                                        @endif
-                                    </p>
-                                </div>
-                                <a class="admin-inline-cta" href="{{ route('admin.bookings.index') }}">Review</a>
-                            </li>
-                        @endforeach
-
-                        @foreach ($pendingRefunds as $refund)
-                            <li class="admin-activity-item">
-                                <div>
-                                    <span class="admin-queue-tag is-refund">Refund</span>
-                                    <strong>{{ $refund->item_name ?? 'Booking refund' }}</strong>
-                                    <p>{{ $refund->customer_name ?? 'Guest' }} &middot; Requested ₱{{ number_format((float) $refund->requested_amount, 2) }}</p>
-                                </div>
-                                <a class="admin-inline-cta" href="{{ route('admin.refunds.index') }}">Review</a>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-        </article>
-    </section>
-
-    <section class="admin-dashboard-grid" aria-label="Period snapshot and top booked inventory">
-        <article class="admin-dashboard-card admin-panel">
-            <div class="admin-panel-header">
-                <div>
-                    <span class="admin-panel-eyebrow">PERIOD SNAPSHOT</span>
-                    <h2>Resort activity &amp; payments</h2>
-                </div>
-                <span class="admin-panel-pill" data-snapshot-pill>{{ $filter['label'] }}</span>
-            </div>
-
-            <div class="admin-snapshot-grid">
-                <div class="admin-snapshot-stat">
-                    <span>Check-ins</span>
-                    <strong data-snap="check_ins">{{ $todaySnapshot['check_ins'] }}</strong>
-                </div>
-                <div class="admin-snapshot-stat">
-                    <span>Check-outs</span>
-                    <strong data-snap="check_outs">{{ $todaySnapshot['check_outs'] }}</strong>
-                </div>
-                <div class="admin-snapshot-stat">
-                    <span>Events</span>
-                    <strong data-snap="events">{{ $todaySnapshot['events'] }}</strong>
-                </div>
-                <div class="admin-snapshot-stat">
-                    <span>Proofs to verify</span>
-                    <strong data-snap="pending_verification">{{ $paymentCounts['pending_verification'] }}</strong>
-                </div>
-                <div class="admin-snapshot-stat">
-                    <span>Paid bookings</span>
-                    <strong data-snap="paid">{{ $paymentCounts['paid'] }}</strong>
-                </div>
-                <div class="admin-snapshot-stat">
-                    <span>Refunded / partial</span>
-                    <strong data-snap="refunded">{{ $paymentCounts['refunded'] }}</strong>
-                </div>
-            </div>
-
-            <div class="admin-video-status-bar">
-                <div>
-                    <span class="admin-panel-eyebrow">LANDING PROMO VIDEO</span>
-                    <strong>{{ $promoVideo ? $promoVideo->title : 'No promo video set' }}</strong>
-                </div>
-                <a class="admin-inline-cta" href="{{ route('admin.video.edit') }}">{{ $promoVideo ? 'Manage video' : 'Add video' }}</a>
-            </div>
-        </article>
-
-        <article class="admin-dashboard-card admin-panel">
-            <div class="admin-panel-header">
-                <div>
-                    <span class="admin-panel-eyebrow">POPULAR INVENTORY</span>
-                    <h2>Most booked units</h2>
-                </div>
-                <a class="admin-panel-link" href="{{ route('admin.inventory.index', ['category' => 'rooms']) }}">Catalog</a>
-            </div>
-
-            <div data-top-listings-container>
-                @if ($topListings->isEmpty())
-                    <p class="admin-panel-empty">No bookings recorded in this period.</p>
-                @else
-                    <ul class="admin-activity-list">
-                        @foreach ($topListings as $listing)
-                            <li class="admin-activity-item">
-                                <div>
-                                    <span class="admin-queue-tag">{{ $listing->category_label }}</span>
-                                    <strong>{{ $listing->item_name ?? 'Resort unit' }}</strong>
-                                    <p>₱{{ number_format((float) $listing->approved_revenue, 2) }} approved revenue</p>
-                                </div>
-                                <span class="admin-badge">{{ $listing->booking_count }} {{ \Illuminate\Support\Str::plural('booking', $listing->booking_count) }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </div>
-        </article>
-    </section>
 
     <section class="admin-dashboard-card admin-panel admin-category-panel" aria-label="Guest check-outs">
         <div class="admin-panel-header">
@@ -755,6 +681,113 @@
             </div>
         </section>
     @endif
+
+    {{-- Interactive Modals --}}
+    <div class="checkout-confirm-modal" id="monitoring-booking-modal" role="dialog" aria-modal="true" aria-labelledby="monitoring-modal-title" hidden>
+        <div class="checkout-confirm-backdrop" data-monitoring-modal-close></div>
+        <div class="checkout-confirm-dialog monitoring-detail-dialog">
+            <div class="monitoring-modal-head">
+                <div>
+                    <span class="checkout-confirm-eyebrow" data-modal-field="reference">BK-00000</span>
+                    <h2 id="monitoring-modal-title" data-modal-field="unit">Booking Details</h2>
+                </div>
+                <span class="monitoring-status-badge" data-modal-field="status">Ongoing</span>
+            </div>
+            <dl class="monitoring-detail-list">
+                <div><dt>Customer</dt><dd data-modal-field="customer">-</dd></div>
+                <div><dt>Contact</dt><dd data-modal-field="contact">-</dd></div>
+                <div><dt>Unit &amp; Guests</dt><dd data-modal-field="unit_details">-</dd></div>
+                <div><dt>Schedule</dt><dd data-modal-field="schedule">-</dd></div>
+                <div><dt>Total Price</dt><dd data-modal-field="total">₱0.00</dd></div>
+                <div><dt>Payment</dt><dd data-modal-field="payment">-</dd></div>
+            </dl>
+            <div class="monitoring-modal-actions">
+                <a class="admin-form-cancel" href="#" target="_blank" rel="noopener" data-modal-proof-link hidden>Payment Proof</a>
+                <a class="admin-form-cancel" href="#" data-modal-profile-link>View Profile</a>
+                <a class="admin-form-cancel" href="#" data-modal-contact-link>Contact Customer</a>
+                <button class="checkout-confirm-cancel" type="button" data-monitoring-modal-close>Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="checkout-confirm-modal" id="cal-event-modal" role="dialog" aria-modal="true" aria-labelledby="cal-modal-title" hidden>
+        <div class="checkout-confirm-backdrop" data-cal-modal-close></div>
+        <div class="checkout-confirm-dialog avail-event-dialog">
+            <div class="avail-modal-head">
+                <div class="avail-modal-person">
+                    <span class="monitoring-avatar" data-cal-modal-avatar>G</span>
+                    <div>
+                        <span class="checkout-confirm-eyebrow" data-cal-modal-field="reference">BK-00000</span>
+                        <h2 id="cal-modal-title" data-cal-modal-field="customer_name">Customer</h2>
+                        <small data-cal-modal-field="contact"></small>
+                    </div>
+                </div>
+                <span class="avail-status-pill" data-cal-modal-status>Confirmed</span>
+            </div>
+
+            <div class="avail-modal-feedback" data-cal-modal-feedback hidden></div>
+
+            <dl class="monitoring-detail-list">
+                <div><dt>Category</dt><dd data-cal-modal-field="category_label">-</dd></div>
+                <div><dt>Reserved Facility</dt><dd data-cal-modal-field="facility_name">-</dd></div>
+                <div><dt>Stay Duration</dt><dd data-cal-modal-field="duration_label">-</dd></div>
+                <div><dt>Booking Date</dt><dd data-cal-modal-field="booking_date">-</dd></div>
+                <div><dt>Check-In / Start</dt><dd data-cal-modal-field="starts_at_label">-</dd></div>
+                <div><dt>Expected Checkout</dt><dd data-cal-modal-field="ends_at_label">-</dd></div>
+                <div><dt>Arrival Check-In</dt><dd data-cal-modal-field="checkin_state">-</dd></div>
+                <div><dt>Guests</dt><dd data-cal-modal-field="guests">-</dd></div>
+                <div><dt>Payment Status</dt><dd data-cal-modal-field="payment_status">-</dd></div>
+                <div><dt>Total Price</dt><dd data-cal-modal-field="total_price">₱0.00</dd></div>
+            </dl>
+
+            <form class="avail-edit-form" data-cal-edit-form hidden>
+                <div class="avail-edit-grid">
+                    <div class="avail-edit-field avail-edit-wide">
+                        <label for="cal-edit-facility">Facility</label>
+                        <select id="cal-edit-facility" name="facility" required data-cal-edit-facility></select>
+                    </div>
+                    <div class="avail-edit-field" data-cal-edit-stay-wrap>
+                        <label for="cal-edit-checkin">Check-in date</label>
+                        <input id="cal-edit-checkin" type="date" name="check_in" data-cal-edit-checkin>
+                    </div>
+                    <div class="avail-edit-field" data-cal-edit-stay-wrap>
+                        <label for="cal-edit-checkout">Check-out date</label>
+                        <input id="cal-edit-checkout" type="date" name="check_out" data-cal-edit-checkout>
+                    </div>
+                    <div class="avail-edit-field" data-cal-edit-event-wrap hidden>
+                        <label for="cal-edit-eventdate">Event date</label>
+                        <input id="cal-edit-eventdate" type="date" name="event_date" data-cal-edit-eventdate>
+                    </div>
+                    <div class="avail-edit-field" data-cal-edit-event-wrap hidden>
+                        <label for="cal-edit-starttime">Start time</label>
+                        <input id="cal-edit-starttime" type="time" name="start_time" data-cal-edit-starttime>
+                    </div>
+                    <div class="avail-edit-field" data-cal-edit-event-wrap hidden>
+                        <label for="cal-edit-endtime">End time</label>
+                        <input id="cal-edit-endtime" type="time" name="end_time" data-cal-edit-endtime>
+                    </div>
+                    <div class="avail-edit-field">
+                        <label for="cal-edit-guests">Guests</label>
+                        <input id="cal-edit-guests" type="number" name="guests" min="1" max="10000" required data-cal-edit-guests>
+                    </div>
+                </div>
+                <div class="avail-edit-actions">
+                    <button type="button" class="admin-form-cancel" data-cal-edit-cancel>Back</button>
+                    <button type="submit" class="avail-btn-approve" data-cal-edit-save>Save Reservation</button>
+                </div>
+            </form>
+
+            <div class="avail-modal-actions" data-cal-modal-actions>
+                <a class="admin-form-cancel" href="#" data-cal-action-view>View Booking Details</a>
+                <button type="button" class="avail-btn-approve" data-cal-action-approve hidden>Approve Booking</button>
+                <button type="button" class="avail-btn-approve" data-cal-action-checkin hidden>Confirm Arrival (Check In)</button>
+                <button type="button" class="avail-btn-reject" data-cal-action-reject hidden>Reject Booking</button>
+                <button type="button" class="admin-form-cancel" data-cal-action-edit hidden>Edit Reservation</button>
+                <button type="button" class="avail-btn-reject" data-cal-action-cancel hidden>Cancel Booking</button>
+                <button type="button" class="admin-form-cancel" data-cal-modal-close>Close</button>
+            </div>
+        </div>
+    </div>
 </main>
 <script src="{{ asset('js/admin-dashboard-filter.js').'?v='.filemtime(public_path('js/admin-dashboard-filter.js')) }}" defer></script>
 <script src="{{ asset('js/booking-monitoring.js').'?v='.filemtime(public_path('js/booking-monitoring.js')) }}" defer></script>

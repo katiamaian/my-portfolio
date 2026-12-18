@@ -7,6 +7,7 @@ use App\Support\FirebaseIdTokenVerifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -25,9 +26,9 @@ class AuthController extends Controller
             && filled(config('services.google.redirect'));
     }
 
-    public function showLogin(): View
+    public function showLogin(): Response
     {
-        return view('auth.login', [
+        return $this->noStoreAuthView('auth.login', [
             'googleEnabled' => self::googleOAuthConfigured(),
         ]);
     }
@@ -46,6 +47,7 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->flash('mpark_fresh_login', true);
 
         return redirect()->route($request->user()->isAdmin() ? 'admin.dashboard' : 'dashboard');
     }
@@ -96,6 +98,7 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->flash('mpark_fresh_login', true);
 
         return redirect()->route($user->isAdmin() ? 'admin.dashboard' : 'dashboard');
     }
@@ -129,6 +132,7 @@ class AuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->flash('mpark_fresh_login', true);
 
         return response()->json([
             'redirect' => route($user->isAdmin() ? 'admin.dashboard' : 'dashboard'),
@@ -172,9 +176,9 @@ class AuthController extends Controller
         return $user;
     }
 
-    public function showRegister(): View
+    public function showRegister(): Response
     {
-        return view('auth.register', [
+        return $this->noStoreAuthView('auth.register', [
             'googleEnabled' => self::googleOAuthConfigured(),
         ]);
     }
@@ -191,6 +195,7 @@ class AuthController extends Controller
         $user = User::create($validated);
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->flash('mpark_fresh_login', true);
 
         return redirect()->route('dashboard');
     }
@@ -205,9 +210,9 @@ class AuthController extends Controller
         return redirect()->route('home');
     }
 
-    public function showForgotPassword(): View
+    public function showForgotPassword(): Response
     {
-        return view('auth.forgot-password');
+        return $this->noStoreAuthView('auth.forgot-password');
     }
 
     public function sendResetLink(Request $request): RedirectResponse
@@ -225,12 +230,26 @@ class AuthController extends Controller
         return back()->with('status', trim($hint));
     }
 
-    public function showResetPassword(Request $request, string $token): View
+    public function showResetPassword(Request $request, string $token): Response
     {
-        return view('auth.reset-password', [
+        return $this->noStoreAuthView('auth.reset-password', [
             'token' => $token,
             'email' => $request->query('email', ''),
         ]);
+    }
+
+    /**
+     * Render auth views with no-store headers so pressing Back after login never serves cached forms.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function noStoreAuthView(string $view, array $data = []): Response
+    {
+        return response()
+            ->view($view, $data)
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
     }
 
     public function resetPassword(Request $request): RedirectResponse

@@ -18,23 +18,28 @@ use App\Http\Controllers\GuestCatalogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Middleware\AddAdminSecurityHeaders;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\NoStoreCacheHeaders;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/', [HomeController::class, 'index'])
+    ->middleware(NoStoreCacheHeaders::class)
+    ->name('home');
 
 Route::get('/rooms', [GuestCatalogController::class, 'rooms'])->name('rooms');
 Route::get('/cottages', [GuestCatalogController::class, 'cottages'])->name('cottages');
 Route::get('/events', [GuestCatalogController::class, 'events'])->name('events');
 Route::get('/book', [BookingController::class, 'start'])->name('booking.start');
-Route::get('/bookings', [BookingController::class, 'index'])->middleware('auth')->name('bookings.index');
+Route::get('/bookings', [BookingController::class, 'index'])
+    ->middleware(['auth', NoStoreCacheHeaders::class])
+    ->name('bookings.index');
 Route::get('/dashboard', [CustomerDashboardController::class, 'index'])
-    ->middleware('auth')
+    ->middleware(['auth', NoStoreCacheHeaders::class])
     ->name('dashboard');
 Route::get('/dashboard/monitoring-feed', [CustomerDashboardController::class, 'monitoringFeed'])
     ->middleware('auth')
     ->name('dashboard.monitoring');
 Route::get('/profile', [CustomerProfileController::class, 'edit'])
-    ->middleware('auth')
+    ->middleware(['auth', NoStoreCacheHeaders::class])
     ->name('profile.edit');
 Route::patch('/profile', [CustomerProfileController::class, 'update'])
     ->middleware('auth')
@@ -118,7 +123,7 @@ Route::post('/chatbot/ask', [CustomerChatController::class, 'askGuest'])
     ->middleware('throttle:30,1')
     ->name('chatbot.ask');
 Route::get('/messages', [CustomerChatController::class, 'index'])
-    ->middleware('auth')
+    ->middleware(['auth', NoStoreCacheHeaders::class])
     ->name('messages.index');
 Route::post('/messages/read', [CustomerChatController::class, 'markRead'])
     ->middleware('auth')
@@ -150,7 +155,7 @@ Route::get('/{category}/{item}', [GuestCatalogController::class, 'show'])
     ->whereNumber('item')
     ->name('inventory.show');
 Route::get('/book/{category}/{item}', [BookingController::class, 'create'])
-    ->middleware('auth')
+    ->middleware(['auth', NoStoreCacheHeaders::class])
     ->whereIn('category', ['rooms', 'cottages', 'events'])
     ->whereNumber('item')
     ->name('booking.create');
@@ -165,13 +170,17 @@ Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallbac
 Route::post('/auth/firebase', [AuthController::class, 'handleFirebaseSignIn'])
     ->middleware('throttle:login')
     ->name('firebase.auth');
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::get('/login', [AuthController::class, 'showLogin'])
+    ->middleware('guest')
+    ->name('login');
 Route::post('/login', [AuthController::class, 'login'])
-    ->middleware('throttle:login')
+    ->middleware(['guest', 'throttle:login'])
     ->name('login.store');
-Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::get('/register', [AuthController::class, 'showRegister'])
+    ->middleware('guest')
+    ->name('register');
 Route::post('/register', [AuthController::class, 'register'])
-    ->middleware('throttle:10,1')
+    ->middleware(['guest', 'throttle:10,1'])
     ->name('register.store');
 Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])
     ->middleware('guest')

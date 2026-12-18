@@ -11,7 +11,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        \Illuminate\Auth\Middleware\RedirectIfAuthenticated::redirectUsing(function (\Illuminate\Http\Request $request): string {
+            $user = $request->user();
+
+            return ($user && $user->isAdmin())
+                ? route('admin.dashboard')
+                : route('dashboard');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $exception, \Illuminate\Http\Request $request) {

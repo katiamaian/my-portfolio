@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Support\SiteVideo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -54,10 +55,16 @@ class HomeController extends Controller
         ]);
     }
 
-    public function csrfToken(): JsonResponse
+    public function csrfToken(Request $request): JsonResponse
     {
+        $user = $request->user();
+
         return response()
-            ->json(['token' => csrf_token()])
+            ->json([
+                'token' => csrf_token(),
+                'authenticated' => $user !== null,
+                'redirect' => $user ? route($user->isAdmin() ? 'admin.dashboard' : 'dashboard') : null,
+            ])
             ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     }
 }

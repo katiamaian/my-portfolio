@@ -85,10 +85,11 @@
             container.className = "admin-bar-chart is-dynamic is-" + options.periodClass;
         }
 
-        series.forEach(function (item) {
+        series.forEach(function (item, idx) {
             var rev = Number(item.revenue || 0);
             var bks = Number(item.bookings || 0);
             var col = el("div", "admin-bar-col " + (rev > 0 ? "is-nonzero" : "is-zero"));
+            col.style.setProperty("--bar-index", String(idx));
             col.title = (item.full_label || item.label) + ": " + formatMoney(rev) + " (" + bks + " " + plural("booking", bks) + ")";
 
             var amountText = "";
@@ -124,8 +125,9 @@
             return;
         }
         container.innerHTML = "";
-        rows.forEach(function (row) {
+        rows.forEach(function (row, idx) {
             var rowEl = el("div", "admin-category-row");
+            rowEl.style.setProperty("--bar-index", String(idx));
             var meta = el("div", "admin-category-meta");
             meta.appendChild(el("strong", "", row.label));
             meta.appendChild(el(

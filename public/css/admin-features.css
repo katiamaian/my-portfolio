@@ -157,52 +157,283 @@
         margin-bottom: 22px;
     }
 
+    @keyframes adminBarRise {
+        from {
+            transform: scaleY(0.04);
+            opacity: 0.35;
+        }
+        to {
+            transform: scaleY(1);
+            opacity: 1;
+        }
+    }
+
+    @keyframes adminBarProgress {
+        from {
+            transform: scaleX(0);
+        }
+        to {
+            transform: scaleX(1);
+        }
+    }
+
+    .admin-bar-chart {
+        align-items: stretch;
+    }
+
+    .admin-bar-col {
+        grid-template-rows: 18px 128px 18px 16px;
+        align-items: center;
+        gap: 4px;
+        transition: background-color .18s ease, transform .18s ease;
+    }
+
+    .admin-bar-amount,
+    .admin-bar-label,
+    .admin-bar-count {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 16px;
+        line-height: 1;
+        margin-top: 0;
+        white-space: nowrap;
+    }
+
+    .admin-bar-track {
+        align-self: stretch;
+        width: 100%;
+    }
+
+    .admin-bar-col.is-nonzero .admin-bar-fill {
+        transform-origin: bottom center;
+        animation: adminBarRise 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--bar-index, 0) * 18ms);
+        transition: height .3s ease, background-color .16s ease, transform .2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .admin-bar-col.is-nonzero:hover .admin-bar-fill {
+        transform: scaleY(1.04);
+    }
+
+    .admin-bar-col.is-nonzero .admin-bar-amount {
+        transition: color .16s ease, transform .18s ease;
+    }
+
+    .admin-bar-col.is-nonzero:hover .admin-bar-amount {
+        transform: translateY(-2px);
+    }
+
+    .admin-progress-fill {
+        transform-origin: left center;
+        animation: adminBarProgress 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+        animation-delay: calc(var(--bar-index, 0) * 60ms);
+    }
+
     .admin-bar-chart.is-dynamic {
-        gap: 8px;
+        gap: 0;
         overflow-x: auto;
         padding-bottom: 6px;
         scrollbar-width: thin;
+        -webkit-overflow-scrolling: touch;
     }
 
     .admin-bar-chart.is-dynamic.is-day {
-        grid-template-columns: repeat(24, minmax(26px, 1fr));
+        grid-template-columns: repeat(24, minmax(36px, 1fr));
     }
 
     .admin-bar-chart.is-dynamic.is-week {
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-columns: repeat(7, minmax(46px, 1fr));
     }
 
     .admin-bar-chart.is-dynamic.is-month {
-        grid-template-columns: repeat(auto-fit, minmax(20px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
         grid-auto-flow: column;
-        grid-auto-columns: minmax(20px, 1fr);
+        grid-auto-columns: minmax(34px, 1fr);
     }
 
     .admin-bar-chart.is-dynamic.is-day .admin-bar-col,
     .admin-bar-chart.is-dynamic.is-month .admin-bar-col {
-        min-width: 20px;
+        min-width: 34px;
     }
 
     .admin-bar-chart.is-dynamic.is-day .admin-bar-track,
     .admin-bar-chart.is-dynamic.is-month .admin-bar-track {
-        width: 14px;
+        width: 100%;
     }
 
     .admin-bar-chart.is-dynamic.is-day .admin-bar-fill,
     .admin-bar-chart.is-dynamic.is-month .admin-bar-fill {
-        width: 12px;
-        max-width: 86%;
+        width: 14px;
+        max-width: 68%;
     }
 
-    .admin-bar-chart.is-dynamic.is-day .admin-bar-val,
-    .admin-bar-chart.is-dynamic.is-month .admin-bar-val {
-        font-size: 10px;
-        white-space: nowrap;
+    .admin-bar-chart.is-dynamic.is-day .admin-bar-amount,
+    .admin-bar-chart.is-dynamic.is-month .admin-bar-amount {
+        font-size: 9.5px;
+        letter-spacing: -0.02em;
     }
 
-    .admin-bar-chart.is-dynamic.is-day .admin-bar-lbl,
-    .admin-bar-chart.is-dynamic.is-month .admin-bar-lbl {
+    .admin-bar-chart.is-dynamic.is-day .admin-bar-label,
+    .admin-bar-chart.is-dynamic.is-month .admin-bar-label {
         font-size: 10.5px;
+    }
+
+    /* ── Chart Color Palette (Emerald · Resort Gold · Seafoam Teal) ────── */
+    /* 1. Selected Period Chart: Emerald Green */
+    html:not([data-theme="dark"]) [data-dynamic-chart] .admin-bar-col.is-nonzero .admin-bar-fill {
+        background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+    }
+
+    html:not([data-theme="dark"]) [data-dynamic-chart] .admin-bar-col.is-nonzero:hover .admin-bar-fill {
+        background: linear-gradient(180deg, #16a34a 0%, #166534 100%);
+    }
+
+    html[data-theme="dark"] [data-dynamic-chart] .admin-bar-col.is-nonzero .admin-bar-fill {
+        background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    }
+
+    html[data-theme="dark"] [data-dynamic-chart] .admin-bar-col.is-nonzero:hover .admin-bar-fill {
+        background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+    }
+
+    html[data-theme="dark"] [data-dynamic-pill] {
+        border-color: rgba(74, 222, 128, 0.30);
+        color: #86efac;
+    }
+
+    /* 2. Weekly Revenue Chart: Warm Resort Gold */
+    html:not([data-theme="dark"]) [data-weekly-chart] .admin-bar-col.is-nonzero .admin-bar-fill {
+        background: linear-gradient(180deg, #eab308 0%, #a16207 100%);
+    }
+
+    html:not([data-theme="dark"]) [data-weekly-chart] .admin-bar-col.is-nonzero:hover .admin-bar-fill {
+        background: linear-gradient(180deg, #ca8a04 0%, #854d0e 100%);
+    }
+
+    html[data-theme="dark"] [data-weekly-chart] .admin-bar-col.is-nonzero .admin-bar-fill {
+        background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+    }
+
+    html[data-theme="dark"] [data-weekly-chart] .admin-bar-col.is-nonzero:hover .admin-bar-fill {
+        background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+    }
+
+    html:not([data-theme="dark"]) [data-weekly-pill] {
+        border-color: rgba(202, 138, 4, 0.35);
+        background: rgba(250, 204, 21, 0.10);
+        color: #854d0e;
+    }
+
+    html[data-theme="dark"] [data-weekly-pill] {
+        border-color: rgba(250, 204, 21, 0.30);
+        background: rgba(250, 204, 21, 0.08);
+        color: #fde047;
+    }
+
+    /* 3. Monthly Revenue Chart: Seafoam Teal */
+    html:not([data-theme="dark"]) [data-monthly-chart] .admin-bar-col.is-nonzero .admin-bar-fill {
+        background: linear-gradient(180deg, #14b8a6 0%, #0f766e 100%);
+    }
+
+    html:not([data-theme="dark"]) [data-monthly-chart] .admin-bar-col.is-nonzero:hover .admin-bar-fill {
+        background: linear-gradient(180deg, #0d9488 0%, #115e59 100%);
+    }
+
+    html[data-theme="dark"] [data-monthly-chart] .admin-bar-col.is-nonzero .admin-bar-fill {
+        background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+    }
+
+    html[data-theme="dark"] [data-monthly-chart] .admin-bar-col.is-nonzero:hover .admin-bar-fill {
+        background: linear-gradient(180deg, #5eead4 0%, #14b8a6 100%);
+    }
+
+    html:not([data-theme="dark"]) [data-monthly-pill] {
+        border-color: rgba(13, 148, 136, 0.32);
+        background: rgba(20, 184, 166, 0.10);
+        color: #115e59;
+    }
+
+    html[data-theme="dark"] [data-monthly-pill] {
+        border-color: rgba(45, 212, 191, 0.30);
+        background: rgba(45, 212, 191, 0.08);
+        color: #5eead4;
+    }
+
+    /* 4. Category Breakdown Bars: Rooms (Emerald) · Cottages (Gold) · Events (Teal) */
+    html:not([data-theme="dark"]) [data-category-breakdown] .admin-category-row:nth-child(1) .admin-progress-fill {
+        background: #16a34a;
+    }
+    html[data-theme="dark"] [data-category-breakdown] .admin-category-row:nth-child(1) .admin-progress-fill {
+        background: #22c55e;
+    }
+
+    html:not([data-theme="dark"]) [data-category-breakdown] .admin-category-row:nth-child(2) .admin-progress-fill {
+        background: #d97706;
+    }
+    html[data-theme="dark"] [data-category-breakdown] .admin-category-row:nth-child(2) .admin-progress-fill {
+        background: #facc15;
+    }
+
+    html:not([data-theme="dark"]) [data-category-breakdown] .admin-category-row:nth-child(3) .admin-progress-fill {
+        background: #0d9488;
+    }
+    html[data-theme="dark"] [data-category-breakdown] .admin-category-row:nth-child(3) .admin-progress-fill {
+        background: #2dd4bf;
+    }
+
+    /* Even alignment for Bookings breakdown cards & bars */
+    [data-category-breakdown].admin-category-list.is-horizontal {
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    [data-category-breakdown] .admin-category-row {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: 1px solid #e2e8e1;
+        background: rgba(242, 245, 241, 0.72);
+        min-width: 0;
+    }
+
+    html[data-theme="dark"] [data-category-breakdown] .admin-category-row {
+        border-color: rgba(255, 255, 255, 0.06);
+        background: rgba(9, 13, 16, 0.64);
+    }
+
+    [data-category-breakdown] .admin-category-meta {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+        margin-bottom: 0;
+    }
+
+    [data-category-breakdown] .admin-category-meta strong {
+        font-size: 14px;
+        line-height: 1.25;
+    }
+
+    [data-category-breakdown] .admin-category-meta span {
+        font-size: 12px;
+        line-height: 1.4;
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+
+    [data-category-breakdown] .admin-progress-track {
+        margin-top: auto;
+        height: 7px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .admin-bar-col.is-nonzero .admin-bar-fill,
+        .admin-progress-fill {
+            animation: none !important;
+        }
     }
 
     html[data-theme="dark"] .admin-calendar-periods {
@@ -2233,6 +2464,134 @@
 
         .booking-history-card .booking-cancel-submit {
             width: 100%;
+        }
+    }
+
+    /* ── Admin Dashboard Section Navigation & Dividers ───────────────────── */
+    .admin-dashboard-jumps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .admin-dashboard-jumps a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        border: 1px solid #d6ded5;
+        background: #ffffff;
+        color: #101820;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+    }
+
+    .admin-dashboard-jumps a:hover {
+        border-color: #20E64B;
+        background: rgba(32, 230, 75, 0.12);
+        color: #0b5d22;
+    }
+
+    html[data-theme="dark"] .admin-dashboard-jumps a {
+        border-color: #1b292d;
+        background: #0e1519;
+        color: #dce9df;
+    }
+
+    html[data-theme="dark"] .admin-dashboard-jumps a:hover {
+        border-color: #35ed4a;
+        background: rgba(53, 237, 74, 0.12);
+        color: #86efac;
+    }
+
+    .admin-dashboard-section-label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 24px 0 12px;
+        scroll-margin-top: 80px;
+    }
+
+    #live-booking-monitoring,
+    #booking-availability-calendar {
+        scroll-margin-top: 80px;
+    }
+
+    .admin-dashboard-section-label span {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: #4b5866;
+        white-space: nowrap;
+    }
+
+    .admin-dashboard-section-label i {
+        flex: 1 1 auto;
+        height: 1px;
+        background: #dde4dc;
+    }
+
+    html[data-theme="dark"] .admin-dashboard-section-label span {
+        color: #8ea596;
+    }
+
+    html[data-theme="dark"] .admin-dashboard-section-label i {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 768px) {
+        .admin-dashboard-jumps {
+            width: 100%;
+            flex-wrap: nowrap;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 14px;
+            border: 1px solid #d6ded5;
+            background: #ffffff;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .admin-dashboard-jumps::-webkit-scrollbar {
+            display: none;
+        }
+
+        html[data-theme="dark"] .admin-dashboard-jumps {
+            border-color: #1b292d;
+            background: #0e1519;
+        }
+
+        .admin-dashboard-jumps a {
+            flex: 0 0 auto;
+            min-height: 34px;
+            padding: 6px 12px;
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            font-size: 12.5px;
+            white-space: nowrap;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html[data-theme="dark"] .admin-dashboard-jumps a {
+            border: 0;
+            background: transparent;
+        }
+
+        .admin-dashboard-jumps a:focus-visible {
+            outline: 2px solid #20E64B;
+            outline-offset: -2px;
+        }
+
+        .admin-dashboard-section-label {
+            margin: 18px 0 10px;
         }
     }
 }

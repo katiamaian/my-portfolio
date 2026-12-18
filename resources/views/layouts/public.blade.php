@@ -13,11 +13,73 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="mpark-csrf-url" content="{{ route('csrf.token') }}">
     <title>@yield('title') - Mitchell's Park</title>
     <script>
         if (localStorage.getItem('mpark-theme') === 'dark') {
             document.documentElement.dataset.theme = 'dark';
         }
+        @if (request()->routeIs('login', 'register', 'password.*'))
+        (function () {
+            var csrfUrl = @json(route('csrf.token'));
+            function verifyGuestState(hideOnPending) {
+                if (hideOnPending) {
+                    document.documentElement.style.visibility = 'hidden';
+                }
+                fetch(csrfUrl, {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                    if (d && d.authenticated && d.redirect) {
+                        window.location.replace(d.redirect);
+                    } else {
+                        document.documentElement.style.visibility = '';
+                    }
+                })
+                .catch(function () {
+                    document.documentElement.style.visibility = '';
+                });
+            }
+            window.addEventListener('pageshow', function (event) {
+                var nav = window.performance && window.performance.getEntriesByType
+                    ? window.performance.getEntriesByType('navigation')
+                    : [];
+                var isBack = event.persisted || (nav.length > 0 && nav[0].type === 'back_forward');
+                verifyGuestState(isBack);
+            });
+        })();
+        @elseif ($adminLayout || $customerLayout)
+        (function () {
+            var csrfUrl = @json(route('csrf.token'));
+            var loginUrl = @json(route('login'));
+            window.addEventListener('pageshow', function (event) {
+                var nav = window.performance && window.performance.getEntriesByType
+                    ? window.performance.getEntriesByType('navigation')
+                    : [];
+                var isBack = event.persisted || (nav.length > 0 && nav[0].type === 'back_forward');
+                if (!isBack) {
+                    return;
+                }
+                fetch(csrfUrl, {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                    if (d && d.authenticated === false) {
+                        window.location.replace(loginUrl);
+                    }
+                })
+                .catch(function () {});
+            });
+        })();
+        @endif
     </script>
     <link rel="stylesheet" href="{{ asset('css/style.css').'?v='.filemtime(public_path('css/style.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/guest-inventory.css').'?v='.filemtime(public_path('css/guest-inventory.css')) }}">
@@ -29,7 +91,7 @@
     <link rel="stylesheet" href="{{ asset('css/flexible-booking.css').'?v='.filemtime(public_path('css/flexible-booking.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/listing-gallery.css').'?v='.filemtime(public_path('css/listing-gallery.css')) }}">
 </head>
-<body class="{{ $bodyClass }}">
+<body class="{{ $bodyClass }}"@if (session('mpark_fresh_login')) data-fresh-login="1"@endif>
 @if (request()->routeIs('login', 'register'))
 <button class="theme-toggle floating-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" aria-pressed="false"></button>
 @elseif ($adminLayout)

@@ -2946,6 +2946,94 @@ html[data-theme="dark"] body.customer-page .sidebar-nav a.active .sidebar-badge 
     .checkout-confirm-actions {
         grid-template-columns: 1fr;
     }
+
+    body.auth-page {
+        padding: 58px 20px 24px;
+        align-content: center;
+    }
+
+    body.auth-page .floating-theme-toggle {
+        top: 12px;
+        right: 16px;
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    body.auth-page .form-container {
+        width: min(100%, 348px);
+        padding: 22px 18px 20px;
+        border-radius: 18px;
+    }
+
+    body.auth-page .auth-brand {
+        margin-bottom: 10px;
+        font-size: 12px;
+    }
+
+    body.auth-page .form-container h1 {
+        margin: 0 0 14px;
+        font-size: 21px;
+        line-height: 1.2;
+    }
+
+    body.auth-page .auth-subtitle {
+        margin: -6px 0 14px;
+        font-size: 12.5px;
+    }
+
+    body.auth-page .form-container form {
+        gap: 11px;
+    }
+
+    body.auth-page .form-group {
+        gap: 4px;
+    }
+
+    body.auth-page .form-group label {
+        font-size: 12.5px;
+    }
+
+    body.auth-page .form-group input {
+        min-height: 41px;
+        padding: 8px 11px;
+        font-size: 14px;
+        border-radius: 9px;
+    }
+
+    body.auth-page .auth-meta-row {
+        font-size: 12.5px;
+        gap: 8px;
+    }
+
+    body.auth-page .submit-btn {
+        min-height: 41px;
+        margin-top: 2px;
+        font-size: 14px;
+        border-radius: 9px;
+    }
+
+    body.auth-page .auth-divider {
+        margin: 12px 0;
+        font-size: 12px;
+        gap: 10px;
+    }
+
+    body.auth-page .google-signin-btn {
+        min-height: 41px;
+        padding: 8px 12px;
+        font-size: 13.5px;
+        border-radius: 9px;
+    }
+
+    body.auth-page .auth-switch {
+        margin: 14px 0 0;
+        font-size: 12.5px;
+    }
 }
 
 html[data-theme="dark"] .checkout-confirm-dialog {

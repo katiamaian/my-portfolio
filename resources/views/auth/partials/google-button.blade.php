@@ -67,7 +67,7 @@
                         throw new Error(payload.message || 'Google sign-in could not be completed.');
                     }
 
-                    window.location.assign(payload.redirect);
+                    window.location.replace(payload.redirect);
                 } catch (err) {
                     const code = err && err.code ? err.code : '';
                     let message = err && err.message ? err.message : 'Google sign-in failed. Please try again.';

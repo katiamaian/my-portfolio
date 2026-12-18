@@ -3,11 +3,37 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="mpark-csrf-url" content="{{ route('csrf.token') }}">
     <title>Mitchell's Park</title>
     <script>
         if (localStorage.getItem('mpark-theme') === 'dark') {
             document.documentElement.dataset.theme = 'dark';
         }
+        (function () {
+            var csrfUrl = @json(route('csrf.token'));
+            window.addEventListener('pageshow', function (event) {
+                var nav = window.performance && window.performance.getEntriesByType
+                    ? window.performance.getEntriesByType('navigation')
+                    : [];
+                var isBack = event.persisted || (nav.length > 0 && nav[0].type === 'back_forward');
+                if (!isBack) {
+                    return;
+                }
+                fetch(csrfUrl, {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                    if (d && d.authenticated && d.redirect) {
+                        window.location.replace(d.redirect);
+                    }
+                })
+                .catch(function () {});
+            });
+        })();
     </script>
     <link rel="stylesheet" href="{{ asset('css/style.css').'?v='.filemtime(public_path('css/style.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/app-pages.css').'?v='.filemtime(public_path('css/app-pages.css')) }}">
